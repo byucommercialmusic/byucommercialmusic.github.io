@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commercial Music Portfolio Submission - BYU School of Music</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the form</a>
+
+<header class="site-header">
+  <div class="bar">
+    <span class="wordmark" aria-label="BYU">BYU</span>
+    <span class="unit">School of Music</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Commercial Music</p>
+    <h1>Portfolio Submission</h1>
+    <p class="lede">Fill in this form, and it will package your portfolio into one correctly named .zip file for you to upload.</p>
+  </div>
+</section>
+
+<main id="main" class="wrap">
+
+  <p class="back"><a id="reqLink" href="#">Commercial Music audition requirements</a></p>
+
+  <section class="notice" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p>Submissions are due <strong id="deadline"></strong>. Use a laptop or desktop computer, and have these ready:</p>
+    <ul>
+      <li>Your recorded works as audio or video files (three for the Production and Performance tracks).</li>
+      <li>A résumé-type document (PDF preferred) covering your software skills, audio technical knowledge, and musical and technical background.</li>
+      <li>Optional but highly encouraged: scores, charts, lead sheets or lyric sheets for your works.</li>
+      <li>For each work: who did what, and the technology used. This form collects those credits, so you do not need to type a separate credits document.</li>
+    </ul>
+    <p class="quiet">Nothing you enter here is sent anywhere by this page. Your files stay on your computer until you upload the finished .zip to Box in the last step. Entries are not saved if you close or reload the page.</p>
+  </section>
+
+  <form id="form" novalidate>
+
+    <section aria-labelledby="you-h">
+      <h2 id="you-h"><span class="num">1</span> About you</h2>
+      <div class="grid two">
+        <div class="field">
+          <label for="firstName">First name <span class="req">*</span></label>
+          <input id="firstName" type="text" autocomplete="given-name">
+          <p class="err" id="firstName-err"></p>
+        </div>
+        <div class="field">
+          <label for="lastName">Last name <span class="req">*</span></label>
+          <input id="lastName" type="text" autocomplete="family-name">
+          <p class="err" id="lastName-err"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input id="email" type="email" autocomplete="email">
+          <p class="err" id="email-err"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" type="tel" autocomplete="tel">
+          <p class="err" id="phone-err"></p>
+        </div>
+        <div class="field">
+          <label for="instrument">Main instrument or voice <span class="req">*</span></label>
+          <p class="hint">The instrument or vocal studio you are auditioning on.</p>
+          <input id="instrument" type="text" placeholder="e.g. Piano, Contemporary Voice, Music Technology">
+          <p class="err" id="instrument-err"></p>
+        </div>
+        <div class="field">
+          <label for="status">You are applying as <span class="req">*</span></label>
+          <select id="status">
+            <option value="">Choose one</option>
+            <option>New freshman</option>
+            <option>Transfer student from another school</option>
+            <option>Current BYU student, not yet a music major</option>
+            <option>Current BYU music major changing programs</option>
+          </select>
+          <p class="err" id="status-err"></p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="track-h">
+      <h2 id="track-h"><span class="num">2</span> Your track</h2>
+      <div class="field" id="track" role="radiogroup" aria-labelledby="track-h">
+        <label class="choice card">
+          <input type="radio" name="track" value="Production">
+          <span><strong>Production</strong><br>Three recorded examples of your best original works or productions, diverse in style: original songs, arrangements, media compositions (jingles, film cues), or engineering work.</span>
+        </label>
+        <label class="choice card">
+          <input type="radio" name="track" value="Performance">
+          <span><strong>Performance (non-jazz)</strong><br>Three examples: one or two showing performance on your instrument or voice, and at least one or two showing production, songwriting or technical ability.</span>
+        </label>
+        <label class="choice card">
+          <input type="radio" name="track" value="Jazz Performance">
+          <span><strong>Jazz Performance</strong><br>Jazz portfolios follow separate requirements.</span>
+        </label>
+        <p class="err" id="track-err"></p>
+      </div>
+      <div class="notice warn" id="jazzNote" hidden>
+        <p><strong>Jazz Performance has its own portfolio requirements.</strong> Read the <a id="jazzLink" href="#" target="_blank" rel="noopener">Jazz Performance auditions page</a> before continuing, and include what it asks for. In this form, only Work 1 is required for jazz applicants; add Works 2 and 3 if the jazz requirements call for them.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="works-h">
+      <h2 id="works-h"><span class="num">3</span> Your recorded works</h2>
+      <p>Give the credits honestly and completely. Collaboration is fine; the faculty need to know exactly what <em>you</em> did on each piece.</p>
+      <div id="works"></div>
+    </section>
+
+    <section aria-labelledby="docs-h">
+      <h2 id="docs-h"><span class="num">4</span> Résumé and background</h2>
+      <div class="field">
+        <label for="resume">Résumé-type document <span class="req">*</span></label>
+        <p class="hint">PDF preferred. Cover software skills, audio technical knowledge, musical and technical background, and anything else that makes you a strong candidate.</p>
+        <input id="resume" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,.pages">
+        <p class="picked" id="resume-picked"></p>
+        <p class="err" id="resume-err"></p>
+      </div>
+      <div class="field">
+        <label for="software">Software you work in <span class="req">*</span></label>
+        <p class="hint">DAWs, notation programs, and other tools, with roughly how long you have used each.</p>
+        <textarea id="software" rows="3" placeholder="e.g. Logic Pro (4 years), Sibelius (1 year), Pro Tools (beginner)"></textarea>
+        <p class="err" id="software-err"></p>
+      </div>
+      <div class="field">
+        <label for="background">Musical training in brief</label>
+        <p class="hint">Years of study on your instrument, theory or ear training, ensembles, notable experience. A few lines is enough; your résumé carries the detail.</p>
+        <textarea id="background" rows="3"></textarea>
+        <p class="err" id="background-err"></p>
+      </div>
+      <div class="field">
+        <label for="supporting">Other supporting documents</label>
+        <p class="hint">Optional. Anything not tied to a single work. You can select several files.</p>
+        <input id="supporting" type="file" multiple>
+        <p class="picked" id="supporting-picked"></p>
+        <p class="err" id="supporting-err"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="make-h">
+      <h2 id="make-h"><span class="num">5</span> Create your .zip</h2>
+
+      <div class="meter" aria-live="polite">
+        <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        <p id="meterText" class="quiet"></p>
+      </div>
+
+      <div class="field" id="certifyField">
+        <label class="choice">
+          <input type="checkbox" id="certify">
+          <span>I certify that the information above is accurate, and that the credits describe truthfully what I did and what others did on each work. <span class="req">*</span></span>
+        </label>
+        <p class="err" id="certify-err"></p>
+      </div>
+
+      <div class="errors" id="errors" role="alert" tabindex="-1" hidden></div>
+
+      <button type="submit" class="btn primary" id="makeBtn">Create my .zip and open the Box upload page</button>
+      <p class="quiet">This downloads your .zip and opens Box in a new tab. You then drag the .zip onto the Box page.</p>
+
+      <div class="progress" id="progress" hidden>
+        <div class="meter-track"><div class="meter-fill" id="progFill"></div></div>
+        <p id="progText" class="quiet" aria-live="polite">Packaging your files…</p>
+      </div>
+    </section>
+  </form>
+
+  <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-h">
+    <h2 id="done-h"><span class="num">6</span> Upload your .zip to Box</h2>
+    <p>Your portfolio has been packaged as <strong id="zipName"></strong> (<span id="zipSize"></span>) and saved to your Downloads folder. <strong>You are not finished until you upload it.</strong></p>
+    <p id="autoNote" hidden><strong>The Box upload page has opened in a new tab.</strong> If you do not see it, use the button below.</p>
+    <p id="manualNote" hidden>Your browser blocked the new tab, so open the Box upload page with the button below.</p>
+    <ol>
+      <li>Go to the Box upload page.</li>
+      <li>Drag <span class="zipNameRepeat"></span> onto that page, or choose it from your Downloads folder.</li>
+      <li>Wait for Box to confirm the upload before closing the page.</li>
+    </ol>
+    <p class="actions">
+      <a class="btn primary" id="boxBtn" href="#" target="_blank" rel="noopener">Open the Box upload page</a>
+      <a class="btn" id="againBtn" href="#">Download the .zip again</a>
+    </p>
+    <p class="quiet">Do not rename the file or add to it after it is created. If you need to change something, edit the form above and create the .zip again.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="foot-name">BYU School of Music · Commercial Music</p>
+    <p>Questions about your application: School of Music Admissions, <span id="contactPhone"></span>, <a id="contactEmail" href="#"></a></p>
+    <p class="quiet">Brigham Young University, Provo, UT 84602</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="zip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
