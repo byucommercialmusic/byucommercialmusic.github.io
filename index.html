@@ -34,8 +34,8 @@
     <p>Submissions are due <strong id="deadline"></strong>. Use a laptop or desktop computer, and have these ready:</p>
     <ul>
       <li>Your recorded works as audio or video files (three for the Production and Performance tracks).</li>
-      <li>A résumé-type document (PDF preferred) covering your software skills, audio technical knowledge, and musical and technical background.</li>
-      <li>Optional but highly encouraged: scores, charts, lead sheets or lyric sheets for your works.</li>
+      <li>A résumé-type document, saved as a PDF, covering your software skills, audio technical knowledge, and musical and technical background.</li>
+      <li>Optional but highly encouraged: scores, charts, lead sheets or lyric sheets for your works, saved as PDFs.</li>
       <li>For each work: who did what, and the technology used. This form collects those credits, so you do not need to type a separate credits document.</li>
     </ul>
     <p class="quiet">Nothing you enter here is sent anywhere by this page. Your files stay on your computer until you upload the finished .zip to Box in the last step. Entries are not saved if you close or reload the page.</p>
@@ -118,8 +118,8 @@
       <h2 id="docs-h"><span class="num">4</span> Résumé and background</h2>
       <div class="field">
         <label for="resume">Résumé-type document <span class="req">*</span></label>
-        <p class="hint">PDF preferred. Cover software skills, audio technical knowledge, musical and technical background, and anything else that makes you a strong candidate.</p>
-        <input id="resume" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,.pages">
+        <p class="hint"><strong>PDF only.</strong> In Word, Pages or Google Docs, choose File → Export (or Download) as PDF. Cover software skills, audio technical knowledge, musical and technical background, and anything else that makes you a strong candidate.</p>
+        <input id="resume" type="file" accept=".pdf,application/pdf">
         <p class="picked" id="resume-picked"></p>
         <p class="err" id="resume-err"></p>
       </div>
@@ -137,8 +137,8 @@
       </div>
       <div class="field">
         <label for="supporting">Other supporting documents</label>
-        <p class="hint">Optional. Anything not tied to a single work. You can select several files.</p>
-        <input id="supporting" type="file" multiple>
+        <p class="hint">Optional. <strong>PDF only.</strong> Anything not tied to a single work. You can select several files.</p>
+        <input id="supporting" type="file" accept=".pdf,application/pdf" multiple>
         <p class="picked" id="supporting-picked"></p>
         <p class="err" id="supporting-err"></p>
       </div>

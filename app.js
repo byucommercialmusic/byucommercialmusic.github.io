@@ -126,8 +126,8 @@
       q +
 
       '<div class="field"><label for="' + p + 'scores">Score, chart, lead sheet or lyric sheet</label>' +
-        '<p class="hint">Optional but highly encouraged. PDF preferred. You can select several files.</p>' +
-        '<input id="' + p + 'scores" type="file" multiple>' +
+        '<p class="hint">Optional but highly encouraged. <strong>PDF only.</strong> You can select several files.</p>' +
+        '<input id="' + p + 'scores" type="file" accept=".pdf,application/pdf" multiple>' +
         '<p class="picked" id="' + p + 'scores-picked"></p><p class="err" id="' + p + 'scores-err"></p></div>' +
 
       '<div class="field"><label for="' + p + 'link">Link to supplemental material</label>' +
@@ -239,6 +239,11 @@
 
   // ---------- Validation ----------
 
+  var PDF_HELP = "Documents must be PDFs. In Word, Pages or Google Docs, choose File → Export (or Download) as PDF, then choose the PDF here.";
+  function notPdf(list) {
+    return list.filter(function (f) { return !/\.pdf$/i.test(f.name); }).map(function (f) { return f.name; });
+  }
+
   function clearErrors() {
     $$(".err").forEach(function (e) { e.textContent = ""; });
     $$(".invalid").forEach(function (e) { e.classList.remove("invalid"); });
@@ -301,6 +306,8 @@
         if (!a) bad(id, "Answer yes or no.", w + "Answer: " + qu.q);
         else if (a === "yes" && !val(id + "-detail")) bad(id, "Please give the details.", w + "Give details for: " + qu.q);
       });
+      var badScores = notPdf(files(p + "scores"));
+      if (badScores.length) bad(p + "scores", "Not a PDF: " + badScores.join(", ") + ". " + PDF_HELP, w + "Scores and charts must be PDFs.");
       var link = val(p + "link");
       if (link && !/^https?:\/\/\S+\.\S+/.test(link)) bad(p + "link", "Enter a full web address starting with https://", w + "Fix the supplemental link.");
     });
@@ -317,6 +324,9 @@
     var r = files("resume")[0];
     if (!r) bad("resume", "Choose your résumé document.");
     else if (!r.size) bad("resume", "This file is empty.");
+    else if (notPdf([r]).length) bad("resume", PDF_HELP, "Your résumé must be a PDF.");
+    var badSupport = notPdf(files("supporting"));
+    if (badSupport.length) bad("supporting", "Not a PDF: " + badSupport.join(", ") + ". " + PDF_HELP, "Supporting documents must be PDFs.");
     need("software", "the software you work in");
 
     if (updateMeter() >= MAX_BYTES) {
