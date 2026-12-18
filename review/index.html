@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CM Portfolio Review</title>
+<style>
+:root {
+  --navy: #002e5d; --royal: #0047ba; --ink: #141414; --muted: #5a5f66;
+  --line: #d0d4d9; --wash: #f5f6f8; --tint: #eef3fa; --warn: #a3082a; --warn-bg: #fdf0f2;
+  --ok: #10632f; --gold: #b07a00;
+  --sans: "IBM Plex Sans", "Open Sans", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.45; color: var(--ink); background: #fff; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.btn { cursor: pointer; padding: 7px 14px; border-radius: 3px; border: 2px solid var(--royal); background: #fff; color: var(--royal); font-weight: 600; }
+.btn:hover { background: var(--tint); }
+.btn.primary { background: var(--royal); color: #fff; }
+.btn.primary:hover { background: var(--navy); border-color: var(--navy); }
+.btn.ghost { border-color: rgba(255,255,255,.6); background: transparent; color: #fff; padding: 5px 12px; }
+.btn.ghost:hover { background: rgba(255,255,255,.15); }
+.btn.ghost[aria-pressed="true"] { background: #fff; color: var(--navy); }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .row:focus-visible, .clip:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 1px; }
+
+/* Start screen */
+#start { max-width: 640px; margin: 0 auto; padding: 0 24px 60px; }
+.brand { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+.brand .w { font-family: Georgia, serif; font-weight: 700; font-size: 26px; letter-spacing: 1px; padding-right: 16px; border-right: 1px solid rgba(255,255,255,.55); }
+.brand .u { font-size: 19px; }
+#start h1 { color: var(--navy); font-size: 30px; margin: 40px 0 8px; }
+#start label { display: block; font-weight: 600; margin: 22px 0 4px; }
+#start input[type=text] { width: 100%; padding: 10px 12px; border: 1px solid #8b9198; border-radius: 3px; }
+#start .note { background: var(--tint); border-left: 5px solid var(--navy); padding: 14px 18px; margin-top: 26px; }
+#start .note p { margin: 0 0 8px; } #start .note p:last-child { margin: 0; }
+.quiet { color: var(--muted); font-size: 13.5px; }
+.errmsg { color: var(--warn); font-weight: 600; }
+
+/* App */
+#app { height: 100%; display: flex; flex-direction: column; }
+.top { background: var(--navy); color: #fff; padding: 8px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.top .title { font-weight: 650; font-size: 17px; margin-right: 6px; }
+.top .who { opacity: .85; font-size: 13.5px; margin-right: auto; }
+.top .save { font-size: 13px; opacity: .9; }
+.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px 1fr; }
+aside { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--wash); }
+.tools { padding: 10px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+.tools input, .tools select { width: 100%; padding: 6px 8px; border: 1px solid #8b9198; border-radius: 3px; background: #fff; }
+.prog { font-size: 13px; color: var(--muted); }
+.bar { height: 6px; background: #dfe3e8; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--royal); width: 0; }
+#list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #e4e7eb; cursor: pointer; background: transparent; border-left: 4px solid transparent; width: 100%; text-align: left; border-top: 0; border-right: 0; }
+.row:hover { background: #e9edf2; }
+.row.sel { background: #fff; border-left-color: var(--royal); font-weight: 600; }
+.row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.badge { flex: none; min-width: 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #dfe3e8; color: var(--muted); }
+.badge.has { background: var(--navy); color: #fff; }
+.flagdot { color: var(--gold); font-weight: 700; }
+.badge.tot { min-width: 38px; padding: 0 6px; }
+.badge.vY { background: var(--ok); color: #fff; } .badge.vM { background: var(--gold); color: #fff; } .badge.vN { background: var(--warn); color: #fff; }
+.stages { display: inline-flex; gap: 4px; margin-right: 8px; }
+#start label.chk { font-weight: 400; display: flex; gap: 8px; align-items: center; margin-top: 12px; cursor: pointer; }
+.vote { min-width: 84px; height: 44px; border: 2px solid var(--royal); background: #fff; color: var(--royal); border-radius: 4px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.vote:hover { background: var(--tint); }
+.vote.on.vY { background: var(--ok); border-color: var(--ok); color: #fff; }
+.vote.on.vM { background: var(--gold); border-color: var(--gold); color: #fff; }
+.vote.on.vN { background: var(--warn); border-color: var(--warn); color: #fff; }
+table.rub { border-collapse: collapse; width: 100%; background: #fff; }
+table.rub th, table.rub td { border-bottom: 1px solid #e4e7eb; padding: 7px 10px; vertical-align: top; text-align: left; }
+table.rub th { font-weight: 600; }
+table.rub .help { font-weight: 400; color: var(--muted); font-size: 13px; }
+table.rub .wn { width: 100%; margin-top: 5px; padding: 5px 8px; border: 1px solid #b6bcc4; border-radius: 3px; font-weight: 400; }
+table.rub td.pts { white-space: nowrap; width: 120px; text-align: right; }
+table.rub td.pts input { width: 62px; padding: 5px 6px; border: 1px solid #8b9198; border-radius: 3px; text-align: right; font-weight: 700; }
+.tot { font-size: 17px; margin: 12px 0 0; } .tot strong { font-size: 22px; color: var(--navy); }
+#recommend { width: 100%; margin-top: 10px; padding: 8px 10px; border: 1px solid #8b9198; border-radius: 3px; }
+table.comb select, table.comb input { padding: 3px 5px; border: 1px solid #8b9198; border-radius: 3px; background: #fff; }
+
+main { overflow-y: auto; min-height: 0; padding: 18px 26px 40px; }
+.head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.head h2 { color: var(--navy); font-size: 26px; margin: 0; line-height: 1.15; }
+.head .meta { color: var(--muted); margin: 3px 0 0; }
+.head .nav { margin-left: auto; display: flex; gap: 8px; }
+.cols { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 20px; margin-top: 16px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .layout { grid-template-columns: 220px 1fr; } }
+h3 { color: var(--navy); font-size: 15px; text-transform: uppercase; letter-spacing: .6px; margin: 0 0 8px; }
+.clip { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: pointer; margin-bottom: 6px; }
+.clip:hover { background: var(--tint); }
+.clip.on { border-color: var(--royal); background: var(--tint); font-weight: 600; }
+.clip .n { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.clip .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.clip .h { flex: none; color: var(--ok); font-size: 12px; }
+.none { color: var(--muted); font-style: italic; }
+#player { width: 100%; max-height: 46vh; background: #000; border-radius: 3px; display: block; }
+#player.audio { height: 54px; background: transparent; }
+.nowname { font-weight: 600; margin: 8px 0 2px; overflow-wrap: anywhere; }
+.cantplay { background: var(--warn-bg); border-left: 5px solid var(--warn); padding: 10px 14px; margin-top: 8px; }
+table.info { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; }
+table.info th, table.info td { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid #eceef1; }
+table.info th { width: 150px; font-weight: 600; color: var(--muted); }
+.yes { color: var(--warn); font-weight: 700; }
+.docs { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+.doc { border: 1px solid var(--line); background: #fff; border-radius: 3px; padding: 4px 10px; cursor: pointer; font-size: 13.5px; }
+.doc:hover { background: var(--tint); }
+.scorebox { margin-top: 20px; border-top: 4px solid var(--navy); background: var(--wash); padding: 14px 16px 16px; border-radius: 0 0 4px 4px; }
+.scores { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sc { width: 48px; height: 44px; border: 2px solid var(--royal); background: #fff; color: var(--royal); border-radius: 4px; font-size: 19px; font-weight: 700; cursor: pointer; }
+.sc:hover { background: var(--tint); }
+.sc.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.flaglab { margin-left: 14px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+#comment { width: 100%; margin-top: 10px; padding: 8px 10px; border: 1px solid #8b9198; border-radius: 3px; resize: vertical; }
+kbd { font-family: inherit; font-size: 12px; border: 1px solid #b6bcc4; border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: #fff; }
+.compiled { font-size: 12.5px; font-style: italic; margin: 6px 0 0; }
+.keysbar { background: #012449; color: #dfe7f1; padding: 3px 16px 5px; font-size: 12.5px; line-height: 1.9; }
+.keysbar kbd { background: transparent; border-color: #7d93ad; color: #fff; }
+.keysbar:empty { display: none; }
+
+/* Overlay */
+#overlay { position: fixed; inset: 0; background: rgba(0,20,45,.55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 20px; overflow: auto; z-index: 5; }
+.sheet { background: #fff; border-radius: 4px; max-width: 1000px; width: 100%; padding: 20px 24px 24px; }
+.sheet h2 { color: var(--navy); margin: 0 0 6px; }
+.sheet .acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+table.comb { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.comb th, table.comb td { border-bottom: 1px solid #e4e7eb; padding: 5px 8px; text-align: left; vertical-align: top; }
+table.comb th { background: var(--wash); position: sticky; top: 0; }
+table.comb td.num { text-align: center; font-variant-numeric: tabular-nums; }
+.wide { color: var(--warn); font-weight: 700; }
+.doc.on { border-color: var(--royal); background: var(--tint); font-weight: 600; }
+.docview { margin-top: 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.dochead { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--wash); border-bottom: 1px solid var(--line); }
+.dochead strong { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--navy); }
+.btn.small { padding: 3px 10px; font-size: 13px; border-width: 1px; }
+.docbody { height: 62vh; min-height: 200px; overflow: auto; resize: vertical; padding: 14px 18px; }
+.docbody.frame { padding: 0; overflow: hidden; }
+.docbody.page { line-height: 1.5; }
+.docbody.page p { margin: 0 0 8px; } .docbody.page h4 { margin: 14px 0 6px; color: var(--navy); font-size: 17px; }
+.docbody.page table { border-collapse: collapse; margin: 8px 0; } .docbody.page td { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.docbody pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.docbody img { max-width: 100%; height: auto; display: block; }
+#docFrame { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+
+<div id="start">
+  <div class="brand" style="margin:0 -24px"><span class="w">BYU</span><span class="u">School of Music · Commercial Music</span></div>
+  <h1>Portfolio Review</h1>
+  <p>Two stages: a <strong>Prescreen</strong> (Yes / Maybe / No for each applicant), then the <strong>Finals</strong>, where advancing applicants are scored on the portfolio score sheet.</p>
+
+  <label for="reviewer">Your name</label>
+  <input id="reviewer" type="text" autocomplete="name" placeholder="Used to label your scores">
+
+  <label class="chk"><input type="checkbox" id="chair"> I am the chair (I record the final decisions)</label>
+
+  <p style="margin-top:22px">
+    <button class="btn primary" id="pick">Choose the portfolio folder</button>
+    <input type="file" id="pickFallback" webkitdirectory multiple hidden>
+    <button class="btn" id="pickZip">Or choose .zip files</button>
+    <input type="file" id="pickZipInput" accept=".zip" multiple hidden>
+  </p>
+  <p class="errmsg" id="startErr"></p>
+
+  <div class="note">
+    <p><strong>Choose the folder that holds the submissions.</strong> It can contain one folder per applicant, the applicants' .zip files, or both; .zip files are opened for you.</p>
+    <p><strong>From Box:</strong> if you use Box Drive, choose the submissions folder under Box in Finder. Otherwise open the folder on box.com, click Download, and choose the downloaded .zip here.</p>
+    <p><strong>Nothing is uploaded or copied.</strong> Choosing the folder only gives this page permission to read the files where they already are. Each recording or document is opened from your computer when you play or view it, and nothing is sent over the internet. Your browser may word its prompt as “upload” or “view files”; that is the browser's standard wording for this permission.</p>
+    <p id="saveNote"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <span class="title">CM Portfolio Review</span>
+    <span class="stages" role="group" aria-label="Stage">
+      <button class="btn ghost stage" data-stage="prescreen" aria-pressed="true">1 · Prescreen</button>
+      <button class="btn ghost stage" data-stage="finals" aria-pressed="false">2 · Finals</button>
+    </span>
+    <span class="who" id="who"></span>
+    <span class="save" id="saveState"></span>
+    <button class="btn ghost" id="blindBtn" aria-pressed="false">Hide names</button>
+    <button class="btn ghost" id="copyBtn" hidden>Save a local copy…</button>
+    <button class="btn ghost" id="combineBtn">Results and decisions</button>
+    <button class="btn ghost" id="exportBtn">Export my scores</button>
+  </div>
+  <div class="keysbar" id="keysBar" aria-label="Keyboard shortcuts"></div>
+  <div class="layout">
+    <aside>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search applicants" aria-label="Search applicants">
+        <select id="filter" aria-label="Filter applicants">
+          <option value="all">All applicants</option>
+          <option value="todo">Not yet scored</option>
+          <option value="everyone">Everyone, including not advanced</option>
+          <option value="done">Scored</option>
+          <option value="flag">Flagged to revisit</option>
+        </select>
+        <div class="prog"><span id="progText"></span><div class="bar"><i id="progBar"></i></div></div>
+      </div>
+      <ul id="list"></ul>
+    </aside>
+    <main id="detail" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(function () {
+"use strict";
+
+var MEDIA = /\.(mp3|m4a|wav|aif|aiff|aifc|caf|flac|ogg|oga|opus|aac|wma|amr|mp2|mp4|mov|m4v|webm|mpeg|mpg|mkv|avi|wmv|3gp)$/i;
+var VIDEO = /\.(mp4|mov|m4v|webm|mpeg|mpg|mkv|avi|wmv|3gp)$/i;
+var TEXT = /\.(md|txt|csv)$/i;
+var SKIP_DIRS = { "_work": 1, "_original downloads": 1, "_unmatched": 1 };
+var IGNORE = /(^\.|\.m3u8?$|^thumbs\.db$|^desktop\.ini$)/i;
+var SCORES_RE = /^((Prescreen|Finals|Review scores) - .+|Decisions)\.csv$/i;
+var STAGE_FILE_RE = /^(Prescreen|Finals) - (.+)\.csv$/i;
+var STAGES = { prescreen: { label: "Prescreen", prefix: "Prescreen - " }, finals: { label: "Finals", prefix: "Finals - " } };
+var VOTES = { Y: "Yes", M: "Maybe", N: "No" };
+// Commercial Music Portfolio Score Sheet (62 points).
+var RUBRIC = [
+  { id: "presentation", label: "Presentation", max: 3, help: "Is the portfolio presented in a professional manner with regards to file organization and easy access?" },
+  { id: "credits", label: "Credit Documentation", max: 3, help: "Is there sufficient documentation to evaluate what the student's contribution to the portfolio pieces is?" },
+  { id: "supporting", label: "Add'l Supporting Documents", max: 6, help: "Are there scores, lyrics, lead sheets, etc. included in the portfolio?" },
+  { id: "work1", label: "Work 1", max: 10, work: 0, help: "Overall level of composition / arrangement / production or performance." },
+  { id: "work2", label: "Work 2", max: 10, work: 1, help: "Overall level of composition / arrangement / production or performance." },
+  { id: "work3", label: "Work 3", max: 10, work: 2, help: "Overall level of composition / arrangement / production or performance." },
+  { id: "diversity", label: "Diversity", max: 5, help: "Did the student demonstrate a diversity of works?" },
+  { id: "technical", label: "Technical Ability", max: 5, help: "To what level did the applicant demonstrate their technical ability and skills?" },
+  { id: "sonic", label: "Sonic Quality", max: 5, help: "What is the overall sonic quality of the portfolio presentation?" },
+  { id: "merits", label: "Other Merits", max: 5, help: "Are there additional qualities that deserve extra points?" }
+];
+var RUBRIC_MAX = RUBRIC.reduce(function (t, c) { return t + c.max; }, 0);
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+};
+var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+var S = {
+  reviewer: "", rootName: "", dir: null, rootFiles: [],
+  stage: "prescreen", chair: false, heard: {}, decisions: {}, wrote: {},
+  others: { prescreen: {}, finals: {} }, extra: { prescreen: {}, finals: {} },
+  applicants: [], reviews: { prescreen: {}, finals: {} }, current: -1, clip: -1, blind: false, url: null, saveTimer: null,
+  zipCount: 0, zipErrors: [], all: []
+};
+
+// ---------------- CSV ----------------
+
+function toCsv(rows) {
+  return rows.map(function (r) {
+    return r.map(function (v) {
+      v = v == null ? "" : String(v);
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }).join(",");
+  }).join("\r\n") + "\r\n";
+}
+function parseCsv(text) {
+  var rows = [], row = [], cell = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); cell = ""; rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  if (!rows.length) return [];
+  var head = rows.shift();
+  return rows.filter(function (r) { return r.some(function (v) { return v !== ""; }); }).map(function (r) {
+    var o = {}; head.forEach(function (h, k) { o[h] = r[k] == null ? "" : r[k]; }); return o;
+  });
+}
+
+// ---------------- Reading the folder ----------------
+
+async function walk(dirHandle, prefix, out, depth) {
+  for await (var entry of dirHandle.values()) {
+    var name = entry.name;
+    if (entry.kind === "directory") {
+      if (name[0] === "." || (depth === 0 && SKIP_DIRS[name.toLowerCase()])) continue;
+      await walk(entry, prefix + name + "/", out, depth + 1);
+    } else if (!IGNORE.test(name)) {
+      out.push({ path: prefix + name, name: name, get: (function (h) { return function () { return h.getFile(); }; })(entry) });
+    }
+  }
+}
+
+function fromFileList(list) {
+  var out = [], root = "";
+  Array.prototype.forEach.call(list, function (f) {
+    var segs = (f.webkitRelativePath || f.name).split("/");
+    root = segs.shift() || root;
+    if (!segs.length) segs = [f.name];
+    if (SKIP_DIRS[segs[0].toLowerCase()] || segs.some(function (s) { return s[0] === "."; }) || IGNORE.test(f.name)) return;
+    out.push({ path: segs.join("/"), name: f.name, get: function () { return Promise.resolve(f); } });
+  });
+  return { entries: out, root: root };
+}
+
+// ---------------- Reading inside .zip files ----------------
+
+var MIME = { mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", flac: "audio/flac", ogg: "audio/ogg", aac: "audio/aac",
+  mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", pdf: "application/pdf",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", json: "application/json",
+  html: "text/html", htm: "text/html", txt: "text/plain", md: "text/plain", csv: "text/csv" };
+function mimeOf(name) { var m = /\.([^.]+)$/.exec(name); return (m && MIME[m[1].toLowerCase()]) || ""; }
+
+function zipName(bytes, utf8) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch (e) { if (utf8) return new TextDecoder("utf-8").decode(bytes); }
+  try { return new TextDecoder("ibm437").decode(bytes); } catch (e2) { return new TextDecoder("windows-1252").decode(bytes); }
+}
+
+// Lists the files in a .zip without unpacking it. Each returned entry's get()
+// unpacks just that file when it is needed.
+async function readZip(file) {
+  var u64 = function (v, o) { return v.getUint32(o, true) + v.getUint32(o + 4, true) * 4294967296; };
+  var tailLen = Math.min(file.size, 65536 + 22 + 20);
+  var tail = new DataView(await file.slice(file.size - tailLen).arrayBuffer());
+  var e = -1;
+  for (var i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("Not a .zip file");
+  var cdSize = tail.getUint32(e + 12, true), cdOff = tail.getUint32(e + 16, true);
+  if (e >= 20 && tail.getUint32(e - 20, true) === 0x07064b50) { // zip64 (over 4 GB)
+    var zOff = u64(tail, e - 12);
+    var z = new DataView(await file.slice(zOff, zOff + 56).arrayBuffer());
+    if (z.byteLength >= 56 && z.getUint32(0, true) === 0x06064b50) { cdSize = u64(z, 40); cdOff = u64(z, 48); }
+  }
+  var cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer());
+  var out = [];
+  for (var p = 0; p + 46 <= cd.byteLength && cd.getUint32(p, true) === 0x02014b50;) {
+    var flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true);
+    var csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true);
+    var n = cd.getUint16(p + 28, true), x = cd.getUint16(p + 30, true), c = cd.getUint16(p + 32, true);
+    var off = cd.getUint32(p + 42, true);
+    var name = zipName(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, n), !!(flags & 0x800));
+    for (var q = p + 46 + n, end = q + x; q + 4 <= end;) {
+      var id = cd.getUint16(q, true), len = cd.getUint16(q + 2, true);
+      if (id === 1) {
+        var r = q + 4;
+        if (usize === 0xffffffff) { usize = u64(cd, r); r += 8; }
+        if (csize === 0xffffffff) { csize = u64(cd, r); r += 8; }
+        if (off === 0xffffffff) { off = u64(cd, r); }
+      }
+      q += 4 + len;
+    }
+    p += 46 + n + x + c;
+    var segs = name.replace(/\\/g, "/").split("/").filter(function (t) { return t && t !== "." && t !== ".."; });
+    if (/\/$/.test(name) || !segs.length) continue; // a folder
+    var base = segs[segs.length - 1];
+    if (segs[0] === "__MACOSX" || segs.some(function (t) { return t[0] === "."; }) || IGNORE.test(base)) continue;
+    out.push({ path: segs.join("/"), name: base, size: usize, zipped: true,
+      get: (function (off, csize, method, flags, base) {
+        return async function () {
+          if (flags & 1) throw new Error("This file is password-protected inside the .zip.");
+          var lh = new DataView(await file.slice(off, off + 30).arrayBuffer());
+          if (lh.byteLength < 30 || lh.getUint32(0, true) !== 0x04034b50) throw new Error("The .zip is damaged.");
+          var start = off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+          var raw = file.slice(start, start + csize);
+          if (method === 0) return new File([raw], base, { type: mimeOf(base) });
+          if (method !== 8 || typeof DecompressionStream !== "function") throw new Error("This .zip uses a compression method the browser cannot open.");
+          var blob = await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+          return new File([blob], base, { type: mimeOf(base) });
+        };
+      })(off, csize, method, flags, base) });
+  }
+  return out;
+}
+
+// Replaces each .zip near the top of the folder with the files inside it, as
+// if it had been unzipped into a folder of the same name.
+async function expandZips(entries, level) {
+  var dirs = {}, out = [];
+  entries.forEach(function (e) {
+    var segs = e.path.split("/");
+    for (var k = 1; k < segs.length; k++) dirs[segs.slice(0, k).join("/").toLowerCase()] = 1;
+  });
+  for (var i = 0; i < entries.length; i++) {
+    var e = entries[i];
+    if (!/\.zip$/i.test(e.name) || e.path.split("/").length > 3 || level > 2) { out.push(e); continue; }
+    var base = e.path.replace(/\.zip$/i, "").replace(/[ .]+$/, "");
+    if (dirs[base.toLowerCase()]) continue; // already unzipped beside it
+    setStartStatus("Opening " + e.name + "…");
+    var inner;
+    try { inner = await readZip(await e.get()); } catch (err) { S.zipErrors.push(e.name); out.push(e); continue; }
+    S.zipCount++;
+    inner.forEach(function (x) { x.path = base + "/" + x.path; });
+    out = out.concat(await expandZips(inner, (level || 0) + 1));
+  }
+  return out;
+}
+
+// A download of the whole Box folder wraps everything in one outer folder; remove it.
+function stripWrapper(entries) {
+  for (;;) {
+    var tops = {}, direct = false;
+    entries.forEach(function (e) {
+      var segs = e.path.split("/");
+      if (segs.length === 1) { direct = direct || MEDIA.test(e.name) || /^application\.json$/i.test(e.name) || SCORES_RE.test(e.name); return; }
+      tops[segs[0]] = tops[segs[0]] || { files: false, sub: false };
+      if (segs.length === 2) tops[segs[0]].files = tops[segs[0]].files || MEDIA.test(e.name) || /^application\.json$/i.test(e.name);
+      else tops[segs[0]].sub = true;
+    });
+    var names = Object.keys(tops);
+    if (direct || names.length !== 1 || tops[names[0]].files || !tops[names[0]].sub || names[0][0] === "_") return entries;
+    entries = entries.filter(function (e) { return e.path.indexOf("/") > 0; });
+    entries.forEach(function (e) { e.path = e.path.slice(names[0].length + 1); });
+  }
+}
+
+function tidyName(folder) {
+  var n = folder.replace(/[\s._-]*comm?[ei]r\w*[\s._-]*music.*$/i, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_]+/g, " ").trim();
+  return n && n !== folder && /commer|commir/i.test(folder) ? n : folder;
+}
+
+async function buildApplicants(entries) {
+  var map = {}, rootFiles = [];
+  entries.forEach(function (e) {
+    var segs = e.path.split("/");
+    if (segs.length === 1) { rootFiles.push(e); return; }
+    var group = "", key;
+    if (segs[0][0] === "_") {
+      if (segs.length < 3) return;
+      group = segs[0].slice(1); key = segs[0] + "/" + segs[1];
+    } else key = segs[0];
+    var a = map[key] || (map[key] = { key: key, group: group, name: tidyName(key.split("/").pop()), media: [], docs: [], app: null, appEntry: null });
+    if (/^application\.json$/i.test(e.name)) a.appEntry = e;
+    else if (MEDIA.test(e.name)) a.media.push(e);
+    else a.docs.push(e);
+  });
+
+  var list = Object.keys(map).map(function (k) { return map[k]; });
+  // A single applicant's folder was chosen directly.
+  if (!list.length && rootFiles.some(function (e) { return MEDIA.test(e.name) || /^application\.json$/i.test(e.name); })) {
+    var one = { key: ".", group: "", name: S.rootName, media: [], docs: [], app: null, appEntry: null };
+    rootFiles.forEach(function (e) {
+      if (/^application\.json$/i.test(e.name)) one.appEntry = e;
+      else if (MEDIA.test(e.name)) one.media.push(e);
+      else if (!SCORES_RE.test(e.name)) one.docs.push(e);
+    });
+    list = [one];
+  }
+
+  for (var i = 0; i < list.length; i++) {
+    var a = list[i];
+    if (a.appEntry) {
+      try {
+        a.app = JSON.parse(await (await a.appEntry.get()).text());
+        var p = a.app.applicant || {};
+        if (p.lastName && p.firstName) a.name = p.lastName + ", " + p.firstName;
+      } catch (err) { a.app = null; }
+    }
+    var byPath = function (x, y) { return collator.compare(x.path, y.path); };
+    a.media.sort(byPath); a.docs.sort(byPath);
+    // Put recordings in the order the applicant listed them, when known.
+    if (a.app && a.app.works) {
+      var order = {}; a.app.works.forEach(function (w, k) { order[String(w.recordingPath || w.recordingFile || "").normalize("NFC")] = k + 1; });
+      var cut = a.key === "." ? 0 : a.key.length + 1;
+      var rank = function (x) { return order[x.path.slice(cut).normalize("NFC")] || order[x.name.normalize("NFC")] || 99; };
+      a.media.sort(function (x, y) { return rank(x) - rank(y) || byPath(x, y); });
+    }
+  }
+  list.sort(function (x, y) { return collator.compare(x.group, y.group) || collator.compare(x.name, y.name); });
+  list.forEach(function (a, k) { a.num = k + 1; });
+  return { list: list, rootFiles: rootFiles };
+}
+
+// ---------------- Scores: load and save ----------------
+
+function cleanWho(who) { return String(who).replace(/[\\\/:*?"<>|]/g, " ").trim(); }
+function storeKey() { return "cmreview2:" + S.rootName + ":" + S.reviewer.toLowerCase(); }
+function scoresFileName(stage, who) { return STAGES[stage].prefix + cleanWho(who) + ".csv"; }
+
+function blankReview() { return { vote: "", r: {}, notes: {}, recommend: "", comment: "", flag: false, updated: "" }; }
+function review(a, stage) { var st = S.reviews[stage || S.stage]; return st[a.key] || (st[a.key] = blankReview()); }
+function peek(a, stage) { return S.reviews[stage || S.stage][a.key] || null; }
+function heardOf(a) { return S.heard[a.key] || (S.heard[a.key] = []); }
+function decisionOf(a) { return S.decisions[a.key] || {}; }
+function advanced(a) { return decisionOf(a).pre === "Advance"; }
+function filled(v) { return v !== "" && v != null && !isNaN(v); }
+function totalOf(r) {
+  if (!r) return null;
+  var t = 0, any = false;
+  RUBRIC.forEach(function (c) { if (filled(r.r[c.id])) { t += +r.r[c.id]; any = true; } });
+  return any ? Math.round(t * 10) / 10 : null;
+}
+function isDone(r, stage) {
+  if (!r) return false;
+  return stage === "prescreen" ? !!r.vote : RUBRIC.every(function (c) { return filled(r.r[c.id]); });
+}
+function hasContent(r) {
+  return !!r && !!(r.vote || r.flag || r.comment || r.recommend || totalOf(r) != null ||
+    Object.keys(r.notes).some(function (k) { return r.notes[k]; }));
+}
+
+function colsFor(stage) {
+  return stage === "prescreen"
+    ? ["Folder", "Applicant", "Group", "Vote", "Flagged", "Comments", "Reviewer", "Updated"]
+    : ["Folder", "Applicant", "Group"].concat(RUBRIC.map(function (c) { return c.label; }),
+        ["Total", "Work 1 notes", "Work 2 notes", "Work 3 notes", "Recommendations", "Comments", "Flagged", "Reviewer", "Updated"]);
+}
+function rowsFor(stage) {
+  var rows = [colsFor(stage)];
+  S.applicants.forEach(function (a) {
+    var r = peek(a, stage);
+    if (!hasContent(r)) return;
+    if (stage === "prescreen") rows.push([a.key, a.name, a.group, VOTES[r.vote] || "", r.flag ? "yes" : "", r.comment, S.reviewer, r.updated]);
+    else {
+      var t = totalOf(r);
+      rows.push([a.key, a.name, a.group].concat(
+        RUBRIC.map(function (c) { return filled(r.r[c.id]) ? r.r[c.id] : ""; }),
+        [t == null ? "" : t, r.notes.work1 || "", r.notes.work2 || "", r.notes.work3 || "", r.recommend, r.comment, r.flag ? "yes" : "", S.reviewer, r.updated]));
+    }
+  });
+  return rows;
+}
+function rowToReview(stage, row) {
+  var r = blankReview();
+  r.flag = /^y/i.test(row.Flagged || ""); r.comment = row.Comments || ""; r.updated = row.Updated || "";
+  if (stage === "prescreen") {
+    var v = (row.Vote || "").trim().charAt(0).toUpperCase();
+    r.vote = VOTES[v] ? v : "";
+  } else {
+    RUBRIC.forEach(function (c) { if (filled(row[c.label])) r.r[c.id] = Math.max(0, Math.min(c.max, +row[c.label])); });
+    r.notes = { work1: row["Work 1 notes"] || "", work2: row["Work 2 notes"] || "", work3: row["Work 3 notes"] || "" };
+    r.recommend = row.Recommendations || "";
+  }
+  return r;
+}
+
+var DECISION_COLS = ["Folder", "Applicant", "Group", "Prescreen decision", "Studio audition score", "Accepted to studio", "Final decision", "Updated"];
+function decisionRows() {
+  var rows = [DECISION_COLS];
+  S.applicants.forEach(function (a) {
+    var d = S.decisions[a.key];
+    if (!d || !(d.pre || d.fin || d.studio || d.studioOk)) return;
+    rows.push([a.key, a.name, a.group, d.pre || "", d.studio || "", d.studioOk || "", d.fin || "", d.updated || ""]);
+  });
+  return rows;
+}
+function takeDecisionRows(rows, fileWins) {
+  rows.forEach(function (row) {
+    var k = row.Folder, cur = S.decisions[k];
+    if (!k || (!fileWins && cur && (cur.updated || "") >= (row.Updated || ""))) return;
+    S.decisions[k] = { pre: row["Prescreen decision"] || "", studio: row["Studio audition score"] || "",
+      studioOk: row["Accepted to studio"] || "", fin: row["Final decision"] || "", updated: row.Updated || "" };
+  });
+}
+
+// Reads one score or decision file. Returns what kind it was.
+function takeScoreFile(name, rows, into) {
+  if (!rows.length) return "";
+  var m = STAGE_FILE_RE.exec(name), first = rows[0];
+  if ("Prescreen decision" in first) { takeDecisionRows(rows, !S.chair); return "decisions"; }
+  var stage = m ? m[1].toLowerCase() : ("Vote" in first ? "prescreen" : ("Total" in first ? "finals" : ""));
+  if (!stage) return "";
+  var who = m ? m[2] : (first.Reviewer || name.replace(/\.csv$/i, ""));
+  if (who.toLowerCase() === cleanWho(S.reviewer).toLowerCase()) {
+    rows.forEach(function (row) {
+      var cur = S.reviews[stage][row.Folder];
+      if (!row.Folder || (cur && cur.updated && cur.updated >= (row.Updated || ""))) return;
+      S.reviews[stage][row.Folder] = rowToReview(stage, row);
+    });
+  } else {
+    into[stage][who] = {};
+    rows.forEach(function (row) { if (row.Folder) into[stage][who][row.Folder] = rowToReview(stage, row); });
+  }
+  return stage;
+}
+
+async function loadReviews() {
+  var local = {};
+  try { local = JSON.parse(localStorage.getItem(storeKey()) || "{}"); } catch (e) { local = {}; }
+  S.reviews = { prescreen: local.prescreen || {}, finals: local.finals || {} };
+  S.heard = local.heard || {}; S.decisions = local.decisions || {};
+  S.others = { prescreen: {}, finals: {} }; S.extra = { prescreen: {}, finals: {} };
+  for (var i = 0; i < S.rootFiles.length; i++) {
+    var e = S.rootFiles[i];
+    if (!SCORES_RE.test(e.name)) continue;
+    try { takeScoreFile(e.name, parseCsv(await (await e.get()).text()), S.others); } catch (err) { /* skip unreadable file */ }
+  }
+}
+
+function setSaveState(text) { $("#saveState").textContent = text; }
+
+function persist() {
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify({ prescreen: S.reviews.prescreen, finals: S.reviews.finals, heard: S.heard, decisions: S.decisions }));
+  } catch (e) { /* storage unavailable */ }
+  if (!S.dir) { setSaveState("Saved in this browser. Export when you finish."); return; }
+  setSaveState("Saving…");
+  clearTimeout(S.saveTimer);
+  S.saveTimer = setTimeout(writeToFolder, 700);
+}
+
+async function writeFile(name, text) {
+  var h = await S.dir.getFileHandle(name, { create: true });
+  var w = await h.createWritable();
+  await w.write(text); await w.close();
+}
+async function writeToFolder() {
+  try {
+    for (var st in STAGES) {
+      var rows = rowsFor(st);
+      if (rows.length > 1 || S.wrote[st]) { await writeFile(scoresFileName(st, S.reviewer), toCsv(rows)); S.wrote[st] = true; }
+    }
+    if (S.chair) { var d = decisionRows(); if (d.length > 1 || S.wrote.decisions) { await writeFile("Decisions.csv", toCsv(d)); S.wrote.decisions = true; } }
+    setSaveState("Saved to the folder.");
+  } catch (e) {
+    S.dir = null;
+    setSaveState("Could not write to the folder. Saved in this browser; export when you finish.");
+  }
+}
+
+function download(name, text) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+}
+
+function touch(a) { review(a).updated = new Date().toISOString(); persist(); renderList(); }
+
+// ---------------- Sidebar ----------------
+
+function shown(a) { return S.blind ? "Applicant " + ("0" + a.num).slice(-2) : a.name; }
+
+function roster() { // who belongs in the current stage
+  return S.stage === "finals" ? S.applicants.filter(advanced) : S.applicants;
+}
+
+function visible() {
+  var q = $("#search").value.trim().toLowerCase(), f = $("#filter").value;
+  var base = f === "everyone" ? S.applicants : roster();
+  return base.filter(function (a) {
+    var r = peek(a) || {};
+    if (q && shown(a).toLowerCase().indexOf(q) < 0) return false;
+    if (f === "todo") return !isDone(peek(a), S.stage);
+    if (f === "done") return isDone(peek(a), S.stage);
+    if (f === "flag") return !!r.flag;
+    return true;
+  });
+}
+
+function badge(a) {
+  var r = peek(a);
+  if (S.stage === "prescreen") return '<span class="badge' + (r && r.vote ? " v" + r.vote : "") + '">' + ((r && r.vote) || "–") + "</span>";
+  var t = totalOf(r);
+  return '<span class="badge tot' + (isDone(r, "finals") ? " has" : "") + '">' + (t == null ? "–" : t) + "</span>";
+}
+
+function renderList() {
+  var vis = visible(), all = roster();
+  $("#list").innerHTML = vis.map(function (a) {
+    var r = peek(a) || {}, i = S.applicants.indexOf(a);
+    return '<li><button class="row' + (i === S.current ? " sel" : "") + '" data-i="' + i + '">' +
+      '<span class="nm">' + esc(shown(a)) + (a.group ? ' <span class="grp">' + esc(a.group) + "</span>" : "") + "</span>" +
+      (r.flag ? '<span class="flagdot" title="Flagged to revisit">⚑</span>' : "") + badge(a) + "</button></li>";
+  }).join("") || '<li class="none" style="padding:12px">' +
+    (S.stage === "finals" && !all.length ? "No one has been advanced to the finals yet. The chair sets this under “Results and decisions” in the Prescreen stage." : "No applicants match.") + "</li>";
+  var done = all.filter(function (a) { return isDone(peek(a), S.stage); }).length;
+  $("#progText").textContent = done + " of " + all.length + (S.stage === "prescreen" ? " prescreened" : " finalists scored");
+  $("#progBar").style.width = (all.length ? (done / all.length) * 100 : 0) + "%";
+}
+
+// ---------------- Detail ----------------
+
+function nfc(x) { return String(x || "").normalize("NFC"); } // accents can be stored two ways
+function workFor(a, entry) {
+  if (!a.app || !a.app.works) return null;
+  var rel = nfc(entry.path.slice(a.key === "." ? 0 : a.key.length + 1)), nm = nfc(entry.name);
+  return a.app.works.filter(function (w) { return w.recordingPath ? nfc(w.recordingPath) === rel : nfc(w.recordingFile) === nm; })[0] || null;
+}
+function clipLabel(a, entry, k) {
+  if (S.blind) return "Recording " + (k + 1);
+  var w = workFor(a, entry);
+  return w ? w.title : entry.path.slice(a.key === "." ? 0 : a.key.length + 1);
+}
+
+function select(i, autoplay) {
+  if (i < 0 || i >= S.applicants.length) return;
+  S.current = i; S.clip = -1;
+  var a = S.applicants[i], heard = heardOf(a), p = (a.app && a.app.applicant) || {};
+  var meta = [a.group, a.app && a.app.track, p.instrument, p.applyingAs].filter(Boolean).join(" · ");
+  var bg = (a.app && a.app.background) || {};
+
+  $("#detail").innerHTML =
+    '<div class="head"><div><h2>' + esc(shown(a)) + "</h2>" +
+      '<p class="meta">' + esc(meta || (a.media.length + " recording" + (a.media.length === 1 ? "" : "s"))) + "</p></div>" +
+      '<div class="nav"><button class="btn" id="prevA">‹ Previous</button><button class="btn" id="nextA">Next ›</button></div></div>' +
+    '<div class="cols"><section><h3>Recordings</h3><div id="clips">' +
+      (a.media.map(function (m, k) {
+        return '<button class="clip" data-k="' + k + '"><span class="n">' + (k + 1) + '</span><span class="t">' +
+          esc(clipLabel(a, m, k)) + '</span><span class="h">' + (heard.indexOf(m.path) >= 0 ? "heard" : "") + "</span></button>";
+      }).join("") || '<p class="none">No audio or video files in this folder.</p>') +
+      "</div></section>" +
+      '<section><h3>Now playing</h3><video id="player" class="audio" controls preload="metadata"></video>' +
+      '<p class="nowname" id="nowName"></p><div id="cantPlay"></div><div id="clipInfo"></div></section></div>' +
+    scoreBoxHtml(a) +
+    (S.blind ? "" :
+      (bg.software || bg.training ? '<table class="info">' +
+        (bg.software ? "<tr><th>Software</th><td>" + esc(bg.software) + "</td></tr>" : "") +
+        (bg.training ? "<tr><th>Training</th><td>" + esc(bg.training) + "</td></tr>" : "") + "</table>" : "") +
+      (a.docs.length ? '<div class="docs">' + a.docs.map(function (d, k) {
+        return '<button class="doc" data-d="' + k + '">' + esc(d.path.slice(a.key === "." ? 0 : a.key.length + 1)) + "</button>";
+      }).join("") + "</div>" +
+        '<div id="docView" class="docview" hidden><div class="dochead"><strong id="docName"></strong>' +
+        '<button class="btn small" id="docTab">Open in a tab</button><button class="btn small" id="docDown">Download</button>' +
+        '<button class="btn small" id="docClose">Close</button></div><div id="docBody" class="docbody"></div></div>' : ""));
+  paintKeys();
+
+  paintStage(a);
+  renderList();
+  var sel = $("#list .sel"); if (sel) sel.scrollIntoView({ block: "nearest" });
+  $("#detail").scrollTop = 0;
+
+  var player = $("#player");
+  player.addEventListener("ended", function () { if (S.clip < a.media.length - 1) playClip(S.clip + 1, true); });
+  player.addEventListener("timeupdate", function () {
+    var m = a.media[S.clip];
+    if (m && player.currentTime > 5 && heard.indexOf(m.path) < 0) {
+      heard.push(m.path);
+      clearTimeout(S.heardTimer); S.heardTimer = setTimeout(persist, 2000);
+      var h = $('.clip[data-k="' + S.clip + '"] .h'); if (h) h.textContent = "heard";
+    }
+  });
+  player.addEventListener("error", function () { if (S.clip >= 0) playbackFailed(a, S.clip); });
+
+  S.doc = -1; S.docFile = null;
+  if (S.docUrl) { URL.revokeObjectURL(S.docUrl); S.docUrl = null; }
+  if (!S.blind && a.docs.length) { // open the first PDF, or else the first document
+    var firstPdf = -1;
+    a.docs.forEach(function (d, k) { if (firstPdf < 0 && /\.pdf$/i.test(d.name)) firstPdf = k; });
+    showDoc(firstPdf < 0 ? 0 : firstPdf);
+  }
+  if (a.media.length) playClip(0, !!autoplay);
+}
+
+// ---------------- Score box (changes with the stage) ----------------
+
+var KEYS_COMMON = '<kbd>Space</kbd> play / pause &nbsp; <kbd>←</kbd> <kbd>→</kbd> back / forward 15 s &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> previous / next recording &nbsp; ' +
+  '<kbd>[</kbd> <kbd>]</kbd> previous / next applicant &nbsp; ';
+
+function paintKeys() { // shortcut strip in the header
+  var el = $("#keysBar"); if (!el) return;
+  el.innerHTML = KEYS_COMMON + (S.stage === "prescreen" ? "<kbd>Y</kbd> <kbd>M</kbd> <kbd>N</kbd> yes / maybe / no &nbsp; " : "") +
+    "<kbd>F</kbd> flag &nbsp; <kbd>C</kbd> comment &nbsp; <kbd>D</kbd> next document &nbsp; <kbd>Esc</kbd> leave a text box";
+}
+
+function gather(stage) { // every reviewer's entries for a stage, including this session's
+  var sets = {};
+  [S.others[stage], S.extra[stage]].forEach(function (src) { Object.keys(src).forEach(function (w) { sets[w] = src[w]; }); });
+  var mine = {};
+  S.applicants.forEach(function (a) { var r = peek(a, stage); if (hasContent(r)) mine[a.key] = r; });
+  if (Object.keys(mine).length) sets[S.reviewer] = mine;
+  var reviewers = Object.keys(sets).filter(function (w) { return Object.keys(sets[w]).length; }).sort(collator.compare);
+  return { sets: sets, reviewers: reviewers };
+}
+
+function preSummary(a) {
+  var g = gather("prescreen");
+  return g.reviewers.map(function (w) { var r = g.sets[w][a.key]; return r && r.vote ? w + ": " + VOTES[r.vote] : ""; }).filter(Boolean).join(" · ");
+}
+
+function scoreBoxHtml(a) {
+  var flag = '<label class="flaglab"><input type="checkbox" id="flag"> Flag to revisit</label>';
+  if (S.stage === "prescreen") {
+    return '<div class="scorebox"><h3>Prescreen: advance to the finals?</h3><div class="scores">' +
+      ["Y", "M", "N"].map(function (v) { return '<button class="vote v' + v + '" data-v="' + v + '">' + VOTES[v] + "</button>"; }).join("") + flag + "</div>" +
+      '<textarea id="comment" rows="3" placeholder="Comments" aria-label="Comments"></textarea>' +
+      "</div>";
+  }
+  var d = decisionOf(a), votes = S.blind ? "" : preSummary(a);
+  var studio = [d.studio ? "Studio audition score: " + d.studio : "", d.studioOk ? "Accepted to studio: " + d.studioOk : ""].filter(Boolean).join(" · ");
+  return '<div class="scorebox"><h3>Portfolio score sheet</h3>' +
+    (votes ? '<p class="quiet">Prescreen votes: ' + esc(votes) + "</p>" : "") +
+    (studio ? '<p class="quiet">' + esc(studio) + "</p>" : "") +
+    (!advanced(a) ? '<p class="errmsg">This applicant has not been advanced to the finals.</p>' : "") +
+    '<table class="rub">' + RUBRIC.map(function (c) {
+      var title = "";
+      if (c.work != null) { var m = a.media[c.work]; title = m ? ": " + clipLabel(a, m, c.work) : " (no recording)"; }
+      return '<tr><th><label for="c-' + c.id + '">' + esc(c.label + title) + '</label><div class="help">' + esc(c.help) + "</div>" +
+        (c.work != null ? '<input type="text" class="wn" data-n="' + c.id + '" placeholder="Notes on this work" aria-label="Notes on ' + esc(c.label) + '">' : "") +
+        '</th><td class="pts"><input type="number" id="c-' + c.id + '" data-c="' + c.id + '" min="0" max="' + c.max + '" step="0.5" inputmode="decimal"> <span>/ ' + c.max + "</span></td></tr>";
+    }).join("") + "</table>" +
+    '<p class="tot">Portfolio score: <strong id="tot">–</strong> / ' + RUBRIC_MAX + " " + flag + "</p>" +
+    '<input type="text" id="recommend" placeholder="Noted recommendations" aria-label="Noted recommendations">' +
+    '<textarea id="comment" rows="3" placeholder="Other comments / considerations" aria-label="Other comments"></textarea>' +
+    "</div>";
+}
+
+function paintStage(a) {
+  var r = review(a);
+  $("#comment").value = r.comment || "";
+  $("#flag").checked = !!r.flag;
+  if (S.stage === "prescreen") { paintVote(); return; }
+  RUBRIC.forEach(function (c) { $("#c-" + c.id).value = filled(r.r[c.id]) ? r.r[c.id] : ""; });
+  $$(".wn").forEach(function (el) { el.value = r.notes[el.getAttribute("data-n")] || ""; });
+  $("#recommend").value = r.recommend || "";
+  paintTotal();
+}
+function paintVote() {
+  var r = review(S.applicants[S.current]);
+  $$(".vote").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === r.vote); });
+}
+function paintTotal() {
+  var t = totalOf(review(S.applicants[S.current])), el = $("#tot");
+  if (el) el.textContent = t == null ? "–" : t;
+}
+function setVote(v) {
+  var a = S.applicants[S.current]; if (!a || S.stage !== "prescreen") return;
+  var r = review(a);
+  r.vote = r.vote === v ? "" : v;
+  paintVote(); touch(a);
+}
+function setStage(stage) {
+  S.stage = stage; paintKeys();
+  try { localStorage.setItem("cmreview:stage", stage); } catch (e) { /* ignore */ }
+  $$(".stage").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-stage") === stage)); });
+  $("#exportBtn").textContent = "Export my " + STAGES[stage].label.toLowerCase() + " scores";
+  var cur = S.applicants[S.current], list = roster();
+  if (!cur || list.indexOf(cur) < 0) cur = list.filter(function (a) { return !isDone(peek(a), stage); })[0] || list[0];
+  if (cur) select(S.applicants.indexOf(cur), false);
+  else { S.current = -1; $("#detail").innerHTML = '<p class="none">No one has been advanced to the finals yet. The chair sets this under “Results and decisions” in the Prescreen stage.</p>'; renderList(); }
+}
+
+async function playClip(k, autoplay) {
+  var a = S.applicants[S.current];
+  if (!a || k < 0 || k >= a.media.length) return;
+  S.clip = k;
+  var m = a.media[k], player = $("#player"), token = S.current + ":" + k;
+  $$(".clip").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-k") === k); });
+  $("#nowName").textContent = clipLabel(a, m, k);
+  $("#cantPlay").innerHTML = "";
+  renderClipInfo(a, m);
+  S.wantPlay = !!autoplay;
+  var file;
+  try { file = m.converted || await m.get(); } catch (e) { cantPlay(m); return; }
+  if (token !== S.current + ":" + S.clip) return; // moved on while loading
+  if (S.url) URL.revokeObjectURL(S.url);
+  S.url = URL.createObjectURL(file);
+  player.classList.toggle("audio", !!m.converted || !VIDEO.test(m.name));
+  if (m.converted) {
+    $("#cantPlay").innerHTML = '<p class="quiet">Converted for playback' + (VIDEO.test(m.name) ? " (sound only; the picture is not shown)" : "") + ".</p>";
+  }
+  player.src = S.url;
+  if (autoplay) player.play().catch(function () { /* browser blocked autoplay; press Space */ });
+}
+
+// ---------------- Converting files the browser cannot play ----------------
+
+function readExtended(v, o) { // 80-bit float used for the AIFF sample rate
+  var exp = ((v.getUint8(o) & 0x7f) << 8) | v.getUint8(o + 1);
+  var hi = v.getUint32(o + 2), lo = v.getUint32(o + 6);
+  if (!exp && !hi && !lo) return 0;
+  return (hi * Math.pow(2, -31) + lo * Math.pow(2, -63)) * Math.pow(2, exp - 16383);
+}
+
+function wavHeader(format, channels, rate, bits, dataBytes) {
+  var h = new DataView(new ArrayBuffer(44)), bytes = bits / 8;
+  var put = function (o, t) { for (var i = 0; i < 4; i++) h.setUint8(o + i, t.charCodeAt(i)); };
+  put(0, "RIFF"); h.setUint32(4, 36 + dataBytes, true); put(8, "WAVE"); put(12, "fmt ");
+  h.setUint32(16, 16, true); h.setUint16(20, format, true); h.setUint16(22, channels, true);
+  h.setUint32(24, rate, true); h.setUint32(28, rate * channels * bytes, true);
+  h.setUint16(32, channels * bytes, true); h.setUint16(34, bits, true);
+  put(36, "data"); h.setUint32(40, dataBytes, true);
+  return h.buffer;
+}
+
+// AIFF and AIFF-C (uncompressed) to WAV. Returns a Blob, or null if it is not one we can read.
+function aiffToWav(buf) {
+  var v = new DataView(buf), tag = function (o) { return String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3)); };
+  if (buf.byteLength < 54 || tag(0) !== "FORM") return null;
+  var kind = tag(8);
+  if (kind !== "AIFF" && kind !== "AIFC") return null;
+  var channels, frames, bits, rate, comp = "NONE", dataOff = -1, dataLen = 0;
+  for (var o = 12; o + 8 <= buf.byteLength;) {
+    var id = tag(o), size = v.getUint32(o + 4);
+    if (id === "COMM") {
+      channels = v.getInt16(o + 8); frames = v.getUint32(o + 10); bits = v.getInt16(o + 14); rate = readExtended(v, o + 16);
+      if (kind === "AIFC" && size >= 22) comp = tag(o + 26);
+    } else if (id === "SSND") {
+      dataOff = o + 16 + v.getUint32(o + 8); dataLen = size - 8 - v.getUint32(o + 8);
+    }
+    o += 8 + size + (size & 1);
+  }
+  if (!channels || !rate || dataOff < 0) return null;
+  var c = comp.toLowerCase(), isFloat = c === "fl32" || c === "fl64", little = c === "sowt";
+  if (!(c === "none" || c === "twos" || little || isFloat)) return null; // compressed AIFF-C
+  var bytes = Math.ceil(bits / 8);
+  dataLen = Math.min(dataLen, buf.byteLength - dataOff, frames ? frames * channels * bytes : Infinity);
+  dataLen -= dataLen % (channels * bytes);
+  var src = new Uint8Array(buf, dataOff, dataLen), out = new Uint8Array(dataLen);
+  if (little) out.set(src);
+  else if (bytes === 1) for (var i = 0; i < dataLen; i++) out[i] = src[i] ^ 0x80; // signed to unsigned
+  else for (var j = 0; j < dataLen; j += bytes) for (var b = 0; b < bytes; b++) out[j + b] = src[j + bytes - 1 - b];
+  return new Blob([wavHeader(isFloat ? 3 : 1, channels, Math.round(rate), bytes * 8, dataLen), out], { type: "audio/wav" });
+}
+
+// Anything else the browser's audio engine can decode (it often reads sound
+// from files the player itself refuses), mixed down to stereo 16-bit WAV.
+async function decodeToWav(buf) {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  var ctx = new Ctx(), audio;
+  try {
+    audio = await new Promise(function (ok, fail) { var p = ctx.decodeAudioData(buf, ok, fail); if (p && p.catch) p.catch(fail); });
+  } catch (e) { audio = null; }
+  if (ctx.close) ctx.close();
+  if (!audio || !audio.length) return null;
+  var chs = Math.min(2, audio.numberOfChannels), n = audio.length, pcm = new Int16Array(n * chs);
+  for (var c = 0; c < chs; c++) {
+    var mix = new Float32Array(n), count = 0;
+    for (var s = c; s < audio.numberOfChannels; s += chs) { // fold extra channels into left / right
+      var d = audio.getChannelData(s); count++;
+      for (var i = 0; i < n; i++) mix[i] += d[i];
+    }
+    for (var k = 0; k < n; k++) {
+      var x = mix[k] / count; x = x < -1 ? -1 : x > 1 ? 1 : x;
+      pcm[k * chs + c] = x < 0 ? x * 32768 : x * 32767;
+    }
+  }
+  return new Blob([wavHeader(1, chs, audio.sampleRate, 16, pcm.byteLength), pcm.buffer], { type: "audio/wav" });
+}
+
+async function playbackFailed(a, k) {
+  var m = a.media[k];
+  if (!m || m.converted || m.convertFailed) { if (m) cantPlay(m); return; }
+  var token = S.current + ":" + k;
+  $("#cantPlay").innerHTML = '<p class="quiet">Converting this file so it can play…</p>';
+  var blob = null;
+  try {
+    var buf = await (await m.get()).arrayBuffer();
+    blob = aiffToWav(buf) || await decodeToWav(buf);
+  } catch (e) { blob = null; }
+  if (!blob) m.convertFailed = true; else m.converted = blob;
+  if (token !== S.current + ":" + S.clip) return; // moved on while converting
+  if (blob) playClip(k, S.wantPlay); else cantPlay(m);
+}
+
+function cantPlay(m) {
+  $("#cantPlay").innerHTML = '<div class="cantplay">This file could not be played or converted in the browser (' + esc((/\.[^.]+$/.exec(m.name) || ["unknown type"])[0]) +
+    '). <button class="btn" id="openOther">Download to open in another app</button></div>';
+  $("#openOther").onclick = async function () {
+    var f = await m.get(), link = document.createElement("a");
+    link.href = URL.createObjectURL(f); link.download = m.name;
+    document.body.appendChild(link); link.click(); link.remove();
+  };
+}
+
+function renderClipInfo(a, m) {
+  var w = S.blind ? null : workFor(a, m), box = $("#clipInfo");
+  if (!w) { box.innerHTML = ""; return; }
+  var row = function (k, v) { return v ? "<tr><th>" + esc(k) + "</th><td>" + v + "</td></tr>" : ""; };
+  var q = function (label, x) {
+    if (!x || !x.answer) return "";
+    return row(label, x.answer === "yes" ? '<span class="yes">Yes.</span> ' + esc(x.details) : "No");
+  };
+  box.innerHTML = '<table class="info">' +
+    row("Style", esc(w.style)) + row("Type", esc(w.type)) + row("Mainly shows", esc(w.shows)) +
+    row("Description", esc(w.description)) +
+    row("Applicant did", esc((w.applicantRoles || []).join(", "))) +
+    row("Applicant performed", esc(w.applicantPerformed)) +
+    row("Technology", esc(w.technology)) +
+    row("Others involved", (w.collaborators || []).map(function (c) { return esc(c.name + ": " + c.role); }).join("<br>") || "None listed") +
+    q("Not all original", w.notOriginal) + q("Outside production", w.outsideHelp) +
+    q("AI tools", w.ai) + q("Pre-made loops", w.loops) +
+    row("Scores", esc((w.scoreFiles || []).join(", "))) +
+    row("Link", w.supplementalLink && /^https?:\/\//.test(w.supplementalLink) ? '<a target="_blank" rel="noopener noreferrer" href="' + esc(w.supplementalLink) + '">' + esc(w.supplementalLink) + "</a>" : "") +
+    "</table>" +
+    (a.app.compiledNote ? '<p class="quiet compiled">' + esc(a.app.compiledNote) + "</p>" : "") +
+    (a.app.compilerNotes && a.app.compilerNotes.length ? '<details class="compiled"><summary>Things to check for this applicant (' + a.app.compilerNotes.length + ")</summary><ul>" +
+      a.app.compilerNotes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></details>" : "");
+}
+
+// ---------------- Document preview ----------------
+
+var IMAGE = /\.(png|jpe?g|gif|webp|bmp|heic|heif|tiff?)$/i;
+
+// Word .docx is a zip; pull the text and tables out of word/document.xml.
+async function docxToHtml(file) {
+  var parts = await readZip(file);
+  var main = parts.filter(function (e) { return e.path === "word/document.xml"; })[0];
+  if (!main) throw new Error("No document text found.");
+  var xml = new DOMParser().parseFromString(await (await main.get()).text(), "application/xml");
+  var body = xml.getElementsByTagName("w:body")[0];
+  if (!body) throw new Error("No document text found.");
+  var para = function (p) {
+    var out = "", style = "", runs = p.getElementsByTagName("*");
+    var ps = p.getElementsByTagName("w:pStyle")[0];
+    if (ps) style = ps.getAttribute("w:val") || "";
+    for (var i = 0; i < runs.length; i++) {
+      var n = runs[i].nodeName;
+      if (n === "w:t") out += esc(runs[i].textContent);
+      else if (n === "w:tab") out += " &nbsp; ";
+      else if (n === "w:br" || n === "w:cr") out += "<br>";
+    }
+    var tag = /^(heading|title)/i.test(style) ? "h4" : "p";
+    var bullet = p.getElementsByTagName("w:numPr").length ? "• " : "";
+    return "<" + tag + ">" + bullet + (out || "&nbsp;") + "</" + tag + ">";
+  };
+  var block = function (node) {
+    var html = "";
+    for (var c = node.firstChild; c; c = c.nextSibling) {
+      if (c.nodeName === "w:p") html += para(c);
+      else if (c.nodeName === "w:tbl") {
+        html += "<table>";
+        for (var r = c.firstChild; r; r = r.nextSibling) {
+          if (r.nodeName !== "w:tr") continue;
+          html += "<tr>";
+          for (var t = r.firstChild; t; t = t.nextSibling) if (t.nodeName === "w:tc") html += "<td>" + block(t) + "</td>";
+          html += "</tr>";
+        }
+        html += "</table>";
+      } else if (c.nodeName === "w:sdt" || c.nodeName === "w:sdtContent") html += block(c);
+    }
+    return html;
+  };
+  return block(body);
+}
+
+function rtfToText(rtf) {
+  var SKIP = /^(fonttbl|colortbl|expandedcolortbl|stylesheet|info|pict|listtable|listoverridetable|generator|header|footer|themedata|datastore|object)$/;
+  var out = "", stack = [], skip = false, i = 0, n = rtf.length;
+  while (i < n) {
+    var c = rtf[i];
+    if (c === "{") { stack.push(skip); i++; }
+    else if (c === "}") { skip = stack.length ? stack.pop() : false; i++; }
+    else if (c === "\\") {
+      var d = rtf[i + 1];
+      if (d === "\\" || d === "{" || d === "}") { if (!skip) out += d; i += 2; }
+      else if (d === "\n" || d === "\r") { if (!skip) out += "\n"; i += 2; }
+      else if (d === "*") { skip = true; i += 2; }
+      else if (d === "'") { if (!skip) out += String.fromCharCode(parseInt(rtf.substr(i + 2, 2), 16) || 32); i += 4; }
+      else if (d === "~") { if (!skip) out += " "; i += 2; }
+      else {
+        var m = /^\\([a-zA-Z]+)(-?\d+)? ?/.exec(rtf.substr(i, 40));
+        if (!m) { i += 2; continue; }
+        i += m[0].length;
+        var w = m[1];
+        if (SKIP.test(w)) skip = true;
+        else if (skip) continue;
+        else if (w === "par" || w === "line" || w === "row") out += "\n";
+        else if (w === "tab" || w === "cell") out += "\t";
+        else if (w === "u" && m[2]) { out += String.fromCharCode((+m[2] + 65536) % 65536); if (rtf[i] === "?") i++; }
+      }
+    }
+    else { if (!skip && c !== "\n" && c !== "\r") out += c; i++; }
+  }
+  return out.replace(/[\u0000-\u0008]/g, "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function closeDoc() {
+  if (S.docUrl) { URL.revokeObjectURL(S.docUrl); S.docUrl = null; }
+  S.doc = -1; S.docFile = null;
+  var v = $("#docView"); if (v) v.hidden = true;
+  $$(".doc").forEach(function (b) { b.classList.remove("on"); });
+}
+
+async function showDoc(k) {
+  var a = S.applicants[S.current], entry = a && a.docs[k], view = $("#docView");
+  if (!entry || !view) return;
+  if (S.docUrl) { URL.revokeObjectURL(S.docUrl); S.docUrl = null; }
+  S.doc = k; S.docFile = null;
+  var token = S.current + ":" + k, body = $("#docBody"), name = entry.name;
+  $$(".doc").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-d") === k); });
+  $("#docName").textContent = entry.path.slice(a.key === "." ? 0 : a.key.length + 1);
+  view.hidden = false;
+  body.className = "docbody"; body.innerHTML = '<p class="quiet">Loading…</p>';
+  var url = function (blob) { S.docUrl = URL.createObjectURL(blob); return S.docUrl; };
+  var frame = function (blob, sandboxed) {
+    body.className = "docbody frame";
+    body.innerHTML = '<iframe id="docFrame"' + (sandboxed ? ' sandbox=""' : "") + ' src="' + url(blob) + '" title="' + esc(name) + '"></iframe>';
+  };
+  var cannot = function (why) {
+    body.className = "docbody";
+    body.innerHTML = '<p class="none">' + esc(why || "This type of file cannot be previewed here.") + " Use Download to open it in another app.</p>";
+  };
+  try {
+    var f = await entry.get();
+    if (token !== S.current + ":" + S.doc) return; // moved on while loading
+    S.docFile = f;
+    if (/\.pdf$/i.test(name)) frame(new Blob([f], { type: "application/pdf" }), false);
+    else if (/\.(html?|xhtml|xml|svg)$/i.test(name)) frame(new Blob([await f.text()], { type: /\.svg$/i.test(name) ? "image/svg+xml" : "text/html;charset=utf-8" }), true);
+    else if (IMAGE.test(name)) {
+      body.innerHTML = '<img alt="' + esc(name) + '" src="' + url(f) + '">';
+      body.firstChild.onerror = function () { cannot("This image format cannot be shown in this browser."); };
+    }
+    else if (/\.docx$/i.test(name)) { var html = await docxToHtml(f); body.className = "docbody page"; body.innerHTML = html; }
+    else if (/\.(pages|key|numbers)$/i.test(name)) {
+      var inner = await readZip(f);
+      var pv = inner.filter(function (e) { return /(^|\/)preview\.pdf$/i.test(e.path); })[0] ||
+               inner.filter(function (e) { return /(^|\/)(preview|thumbnail)\.(jpe?g|png)$/i.test(e.path); })[0];
+      if (!pv) { cannot("This file has no built-in preview."); return; }
+      var pf = await pv.get();
+      if (/\.pdf$/i.test(pv.name)) frame(new Blob([pf], { type: "application/pdf" }), false);
+      else body.innerHTML = '<p class="quiet">Preview image only (first page).</p><img alt="' + esc(name) + '" src="' + url(pf) + '">';
+    }
+    else if (/\.rtf$/i.test(name)) { var rt = rtfToText(await f.text()); body.className = "docbody page"; body.innerHTML = "<pre>" + esc(rt) + "</pre>"; }
+    else if (/\.(md|txt|csv|json|log|lrc)$/i.test(name) || /^text\//.test(f.type)) {
+      var tx = await f.slice(0, 600000).text(); body.className = "docbody page"; body.innerHTML = "<pre>" + esc(tx) + "</pre>";
+    }
+    else cannot();
+  } catch (err) {
+    if (token === S.current + ":" + S.doc) cannot((err && err.message) || "This file could not be opened.");
+  }
+}
+
+function docAction(kind) {
+  var a = S.applicants[S.current], entry = a && a.docs[S.doc];
+  if (!entry || !S.docFile) return;
+  if (kind === "tab" && /\.pdf$/i.test(entry.name)) { window.open(URL.createObjectURL(new Blob([S.docFile], { type: "application/pdf" })), "_blank"); return; }
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(S.docFile); link.download = entry.name;
+  document.body.appendChild(link); link.click(); link.remove();
+}
+
+function step(delta, autoplay) {
+  var vis = visible(), cur = S.applicants[S.current], pos = vis.indexOf(cur), next;
+  if (pos < 0) next = vis[0];
+  else next = vis[pos + delta];
+  if (next) select(S.applicants.indexOf(next), autoplay);
+}
+
+// ---------------- Results and decisions ----------------
+
+function suggest(y, m, n) {
+  if (!(y + m + n)) return "";
+  if (y >= 2) return "Advance";
+  if (n >= 2) return "Do not advance";
+  return "Discuss";
+}
+
+function prescreenResults() {
+  var g = gather("prescreen");
+  var rows = S.applicants.map(function (a) {
+    var votes = g.reviewers.map(function (w) { var r = g.sets[w][a.key]; return (r && r.vote) || ""; });
+    var count = function (v) { return votes.filter(function (x) { return x === v; }).length; };
+    var y = count("Y"), m = count("M"), n = count("N");
+    return { a: a, votes: votes, y: y, m: m, n: n, suggested: suggest(y, m, n),
+      comments: g.reviewers.map(function (w) { var r = g.sets[w][a.key]; return r && r.comment ? w + ": " + r.comment : ""; }).filter(Boolean),
+      flagged: g.reviewers.filter(function (w) { var r = g.sets[w][a.key]; return r && r.flag; }) };
+  });
+  return { reviewers: g.reviewers, rows: rows };
+}
+
+function finalsResults() {
+  var g = gather("finals");
+  var rows = S.applicants.filter(function (a) {
+    return advanced(a) || g.reviewers.some(function (w) { return totalOf(g.sets[w][a.key]) != null; });
+  }).map(function (a) {
+    var totals = g.reviewers.map(function (w) { return totalOf(g.sets[w][a.key]); });
+    var have = totals.filter(function (t) { return t != null; });
+    var mean = function (xs) { return xs.length ? xs.reduce(function (p, q) { return p + q; }, 0) / xs.length : null; };
+    return { a: a, totals: totals, n: have.length, avg: mean(have),
+      spread: have.length > 1 ? Math.max.apply(null, have) - Math.min.apply(null, have) : null,
+      crit: RUBRIC.map(function (c) {
+        return mean(g.reviewers.map(function (w) { var r = g.sets[w][a.key]; return r && filled(r.r[c.id]) ? +r.r[c.id] : null; }).filter(function (v) { return v != null; }));
+      }),
+      comments: g.reviewers.map(function (w) {
+        var r = g.sets[w][a.key]; if (!r) return "";
+        var t = [r.recommend, r.comment].filter(Boolean).join(" / ");
+        return t ? w + ": " + t : "";
+      }).filter(Boolean) };
+  });
+  rows.sort(function (x, y) { return (y.avg == null ? -1 : y.avg) - (x.avg == null ? -1 : x.avg) || collator.compare(x.a.name, y.a.name); });
+  return { reviewers: g.reviewers, rows: rows };
+}
+
+function pick(key, field, options, value) {
+  if (!S.chair) return esc(value || "");
+  return '<select data-key="' + esc(key) + '" data-f="' + field + '"><option value="">—</option>' +
+    options.map(function (o) { return "<option" + (o === value ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
+}
+
+function contactRow(a, extra) {
+  var p = (a.app && a.app.applicant) || {};
+  return [a.name, p.firstName || "", p.lastName || "", p.email || "", p.phone || "", p.instrument || "", (a.app && a.app.track) || a.group || "", p.applyingAs || ""].concat(extra || [], [a.key]);
+}
+var CONTACT_COLS = ["Applicant", "First name", "Last name", "Email", "Phone", "Instrument", "Track", "Applying as"];
+
+function showCombine() {
+  var stage = S.stage, pre = stage === "prescreen";
+  var res = pre ? prescreenResults() : finalsResults();
+  var th = function (t) { return "<th>" + esc(t) + "</th>"; };
+  var head, body;
+
+  if (pre) {
+    head = ["Applicant", "Group"].concat(res.reviewers, ["Tally", "Suggested", "Decision", "Comments"]).map(th).join("");
+    body = res.rows.map(function (r) {
+      var d = decisionOf(r.a);
+      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(r.a.group) + "</td>" +
+        r.votes.map(function (v) { return '<td class="num"><span class="badge' + (v ? " v" + v : "") + '">' + (v || "–") + "</span></td>"; }).join("") +
+        '<td class="num">' + (r.y + r.m + r.n ? r.y + "Y " + r.m + "M " + r.n + "N" : "") + "</td>" +
+        '<td class="' + (r.suggested === "Discuss" ? "wide" : "") + '">' + esc(r.suggested) + "</td>" +
+        "<td>" + pick(r.a.key, "pre", ["Advance", "Do not advance"], d.pre) + "</td>" +
+        "<td>" + r.comments.map(esc).join("<br>") + "</td></tr>";
+    }).join("");
+  } else {
+    head = ["Applicant", "Group"].concat(res.reviewers, ["Average / " + RUBRIC_MAX, "Spread", "Studio score", "In studio?", "Decision", "Comments"]).map(th).join("");
+    body = res.rows.map(function (r) {
+      var d = decisionOf(r.a);
+      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(r.a.group) + "</td>" +
+        r.totals.map(function (t) { return '<td class="num">' + (t == null ? "" : t) + "</td>"; }).join("") +
+        '<td class="num"><strong>' + (r.avg == null ? "" : r.avg.toFixed(1)) + "</strong></td>" +
+        '<td class="num' + (r.spread >= 10 ? " wide" : "") + '">' + (r.spread == null ? "" : r.spread) + "</td>" +
+        "<td>" + (S.chair ? '<input type="text" size="5" data-key="' + esc(r.a.key) + '" data-f="studio" value="' + esc(d.studio || "") + '" aria-label="Studio audition score">' : esc(d.studio || "")) + "</td>" +
+        "<td>" + pick(r.a.key, "studioOk", ["Y", "N"], d.studioOk) + "</td>" +
+        "<td>" + pick(r.a.key, "fin", ["Accept", "Waitlist", "Decline"], d.fin) + "</td>" +
+        "<td>" + r.comments.map(esc).join("<br>") + "</td></tr>";
+    }).join("") || '<tr><td colspan="20" class="none">No one has been advanced to the finals yet.</td></tr>';
+  }
+
+  $("#sheet").innerHTML = "<h2>" + (pre ? "Prescreen results" : "Finals results") + "</h2>" +
+    '<p class="quiet">' + res.reviewers.length + " reviewer" + (res.reviewers.length === 1 ? "" : "s") + (res.reviewers.length ? ": " + esc(res.reviewers.join(", ")) : "") + ". " +
+    (pre ? "Suggested: two or more Yes votes advance, two or more No votes do not, anything else is marked Discuss. " : "Ranked by average portfolio score; a spread of 10 or more is highlighted. ") +
+    (S.chair ? "You are the chair: the Decision column is yours to set and is saved as Decisions.csv." : "Decisions are set by the chair.") + "</p>" +
+    '<div class="acts">' +
+    (S.chair && pre ? '<button class="btn" id="useSuggested">Fill empty decisions from suggestions</button>' : "") +
+    '<button class="btn primary" id="expResults">Export ' + (pre ? "prescreen" : "finals") + " results</button>" +
+    '<button class="btn" id="expList">' + (pre ? "Export finalists (audition letters)" : "Export acceptance list") + "</button>" +
+    (S.chair ? '<button class="btn" id="expDec">Export decisions</button>' : "") +
+    '<button class="btn" id="combAdd">Add score files…</button><input type="file" id="combFiles" accept=".csv" multiple hidden>' +
+    '<button class="btn" id="combClose">Close</button></div>' +
+    '<table class="comb"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+  $("#overlay").hidden = false;
+
+  $("#combClose").onclick = function () { $("#overlay").hidden = true; renderList(); if (S.current < 0 || ($("#filter").value !== "everyone" && roster().indexOf(S.applicants[S.current]) < 0)) setStage(S.stage); };
+  $("#combAdd").onclick = function () { $("#combFiles").click(); };
+  $("#combFiles").onchange = async function (e) {
+    var fs = Array.prototype.slice.call(e.target.files);
+    for (var i = 0; i < fs.length; i++) { try { takeScoreFile(fs[i].name, parseCsv(await fs[i].text()), S.extra); } catch (err) { /* skip */ } }
+    persist(); showCombine();
+  };
+  if ($("#useSuggested")) $("#useSuggested").onclick = function () {
+    res.rows.forEach(function (r) {
+      if (decisionOf(r.a).pre || r.suggested === "Discuss" || !r.suggested) return;
+      setDecision(r.a.key, "pre", r.suggested);
+    });
+    persist(); showCombine();
+  };
+  if ($("#expDec")) $("#expDec").onclick = function () { download("Decisions.csv", toCsv(decisionRows())); };
+  $("#expResults").onclick = function () {
+    var out;
+    if (pre) {
+      out = [["Applicant", "Group"].concat(res.reviewers, ["Yes", "Maybe", "No", "Suggested", "Decision", "Flagged by", "Comments", "Folder"])];
+      res.rows.forEach(function (r) {
+        out.push([r.a.name, r.a.group].concat(r.votes.map(function (v) { return VOTES[v] || ""; }),
+          [r.y, r.m, r.n, r.suggested, decisionOf(r.a).pre || "", r.flagged.join("; "), r.comments.join(" | "), r.a.key]));
+      });
+      download("Prescreen results.csv", toCsv(out));
+    } else {
+      out = [["Applicant", "Group"].concat(res.reviewers, ["Average", "Reviewers", "Spread"],
+        RUBRIC.map(function (c) { return c.label + " (avg of " + c.max + ")"; }),
+        ["Studio audition score", "Accepted to studio", "Final decision", "Comments", "Folder"])];
+      res.rows.forEach(function (r) {
+        var d = decisionOf(r.a);
+        out.push([r.a.name, r.a.group].concat(r.totals.map(function (t) { return t == null ? "" : t; }),
+          [r.avg == null ? "" : r.avg.toFixed(2), r.n, r.spread == null ? "" : r.spread],
+          r.crit.map(function (v) { return v == null ? "" : v.toFixed(2); }),
+          [d.studio || "", d.studioOk || "", d.fin || "", r.comments.join(" | "), r.a.key]));
+      });
+      download("Finals results.csv", toCsv(out));
+    }
+  };
+  $("#expList").onclick = function () {
+    var out;
+    if (pre) {
+      out = [CONTACT_COLS.concat(["Folder"])];
+      S.applicants.filter(advanced).forEach(function (a) { out.push(contactRow(a)); });
+      download("Finalists.csv", toCsv(out));
+    } else {
+      out = [CONTACT_COLS.concat(["Decision", "Folder"])];
+      S.applicants.forEach(function (a) { var f = decisionOf(a).fin; if (f === "Accept" || f === "Waitlist") out.push(contactRow(a, [f])); });
+      download("Acceptance list.csv", toCsv(out));
+    }
+  };
+}
+
+function setDecision(key, field, value) {
+  var d = S.decisions[key] || (S.decisions[key] = { pre: "", fin: "", studio: "", studioOk: "", updated: "" });
+  d[field] = value; d.updated = new Date().toISOString();
+}
+
+// ---------------- Start ----------------
+
+async function begin(entries, rootName, dirHandle) {
+  S.rootName = rootName; S.dir = dirHandle || null;
+  S.zipCount = 0; S.zipErrors = [];
+  entries = stripWrapper(await expandZips(entries, 0));
+  S.all = entries;
+  var built = await buildApplicants(entries);
+  if (!built.list.length) throw new Error("No applicant folders were found in “" + rootName + "”. Choose the folder that contains one folder per applicant.");
+  S.applicants = built.list; S.rootFiles = built.rootFiles;
+  await loadReviews();
+  $("#start").hidden = true; $("#app").hidden = false;
+  $("#who").textContent = S.reviewer + " · " + rootName +
+    (S.zipCount ? " · " + S.zipCount + " .zip file" + (S.zipCount === 1 ? "" : "s") + " opened" : "") +
+    (S.zipErrors.length ? " · could not open: " + S.zipErrors.join(", ") : "");
+  $("#copyBtn").hidden = !canPick;
+  $("#who").textContent += S.chair ? " · chair" : "";
+  setSaveState(S.dir ? "Scores save to the folder automatically." : "Scores save in this browser. Export when you finish.");
+  S.current = -1; S.wrote = {};
+  var st = "prescreen";
+  try { st = localStorage.getItem("cmreview:stage") === "finals" ? "finals" : "prescreen"; } catch (e) { /* ignore */ }
+  if (st === "finals" && !S.applicants.some(advanced)) st = "prescreen";
+  setStage(st);
+}
+
+function setStartStatus(t) { var el = $("#startErr"); if (el && !$("#start").hidden) el.textContent = t; }
+
+// ---------------- Save an unzipped local copy ----------------
+
+function safeSeg(t) { return t.replace(/[\\:*?"<>|\u0000-\u001f]/g, " ").replace(/[ .]+$/, "").trim() || "file"; }
+
+async function copyAll(dest, onProgress) {
+  var failed = [], cache = {};
+  var dirFor = async function (segs) {
+    var key = segs.join("/"); if (cache[key]) return cache[key];
+    var d = segs.length ? await (await dirFor(segs.slice(0, -1))).getDirectoryHandle(safeSeg(segs[segs.length - 1]), { create: true }) : dest;
+    return (cache[key] = d);
+  };
+  for (var i = 0; i < S.all.length; i++) {
+    var e = S.all[i], segs = e.path.split("/");
+    if (onProgress) onProgress(i, S.all.length, e.path);
+    try {
+      var dir = await dirFor(segs.slice(0, -1));
+      var fh = await dir.getFileHandle(safeSeg(segs[segs.length - 1]), { create: true });
+      var w = await fh.createWritable();
+      await (await e.get()).stream().pipeTo(w);
+    } catch (err) { failed.push(e.path); }
+  }
+  if (onProgress) onProgress(S.all.length, S.all.length, "");
+  return failed;
+}
+
+async function saveLocalCopy() {
+  var dest;
+  try { dest = await window.showDirectoryPicker({ mode: "readwrite", id: "cmcopy" }); }
+  catch (e) { return; }
+  if (S.dir && await dest.isSameEntry(S.dir)) { alert("Choose a different folder from the one you are reading from."); return; }
+  $("#sheet").innerHTML = '<h2>Saving a local copy</h2><p id="copyText">Starting…</p><div class="bar"><i id="copyBar"></i></div>' +
+    '<p class="quiet">Every file is being copied into “' + esc(dest.name) + '”, with .zip files unpacked. Keep this tab open.</p>';
+  $("#overlay").hidden = false; S.busy = true;
+  var failed = await copyAll(dest, function (done, total, path) {
+    $("#copyBar").style.width = (total ? (done / total) * 100 : 100) + "%";
+    $("#copyText").textContent = done < total ? "Copying " + (done + 1) + " of " + total + ": " + path : "Finishing…";
+  });
+  var keep = { reviews: S.reviews, heard: S.heard, decisions: S.decisions }, total = S.all.length;
+  var entries = []; await walk(dest, "", entries, 0);
+  S.busy = false;
+  await begin(entries, dest.name, dest);
+  ["prescreen", "finals"].forEach(function (st) {
+    Object.keys(keep.reviews[st]).forEach(function (k) {
+      var old = keep.reviews[st][k], cur = S.reviews[st][k];
+      if (!cur || (old.updated || "") > (cur.updated || "")) S.reviews[st][k] = old;
+    });
+  });
+  Object.keys(keep.decisions).forEach(function (k) {
+    if (!S.decisions[k] || (keep.decisions[k].updated || "") > (S.decisions[k].updated || "")) S.decisions[k] = keep.decisions[k];
+  });
+  Object.keys(keep.heard).forEach(function (k) { if (!S.heard[k]) S.heard[k] = keep.heard[k]; });
+  persist(); setStage(S.stage);
+  $("#sheet").innerHTML = "<h2>Local copy saved</h2><p>" + total + " files are now in “" + esc(dest.name) +
+    "”, and the player has switched to that folder. Next time, choose that folder directly.</p>" +
+    (failed.length ? '<p class="errmsg">' + failed.length + " file" + (failed.length === 1 ? "" : "s") + " could not be copied:</p><p class=\"quiet\">" + failed.map(esc).join("<br>") + "</p>" : "") +
+    '<div class="acts"><button class="btn primary" id="copyClose">Continue</button></div>';
+  $("#copyClose").onclick = function () { $("#overlay").hidden = true; };
+}
+
+function needName() {
+  S.reviewer = $("#reviewer").value.trim();
+  if (!S.reviewer) { $("#startErr").textContent = "Enter your name first."; $("#reviewer").focus(); return false; }
+  S.chair = $("#chair").checked;
+  try { localStorage.setItem("cmreview:name", S.reviewer); localStorage.setItem("cmreview:chair", S.chair ? "1" : ""); } catch (e) { /* ignore */ }
+  $("#startErr").textContent = "";
+  return true;
+}
+
+var canPick = typeof window.showDirectoryPicker === "function";
+$("#saveNote").textContent = canPick
+  ? "Your scores are saved into that folder as you go (“Prescreen - Your Name.csv” and “Finals - Your Name.csv”), so allow editing when the browser asks."
+  : "This browser cannot save into the folder, so your scores are kept in the browser and you export them at the end of each stage. Chrome or Edge saves automatically.";
+try { $("#reviewer").value = localStorage.getItem("cmreview:name") || ""; $("#chair").checked = !!localStorage.getItem("cmreview:chair"); } catch (e) { /* ignore */ }
+
+$("#pick").addEventListener("click", async function () {
+  if (!needName()) return;
+  if (!canPick) { $("#pickFallback").click(); return; }
+  var dir;
+  try { dir = await window.showDirectoryPicker({ mode: "readwrite" }); }
+  catch (e) { if (e && e.name === "AbortError") return; $("#pickFallback").click(); return; }
+  $("#startErr").textContent = "Reading the folder…";
+  try {
+    var entries = []; await walk(dir, "", entries, 0);
+    await begin(entries, dir.name, dir);
+  } catch (e) { $("#startErr").textContent = e.message || "Could not read that folder."; }
+});
+$("#pickZip").addEventListener("click", function () { if (needName()) $("#pickZipInput").click(); });
+$("#pickZipInput").addEventListener("change", async function (e) {
+  var fs = Array.prototype.slice.call(e.target.files);
+  if (!fs.length) return;
+  var entries = fs.map(function (f) { return { path: f.name, name: f.name, get: function () { return Promise.resolve(f); } }; });
+  try { await begin(entries, fs.length === 1 ? fs[0].name.replace(/\.zip$/i, "") : "Chosen .zip files", null); }
+  catch (err) { $("#startErr").textContent = err.message || "Could not read those files."; }
+});
+$("#pickFallback").addEventListener("change", async function (e) {
+  if (!e.target.files.length) return;
+  var got = fromFileList(e.target.files);
+  try { await begin(got.entries, got.root || "Portfolios", null); }
+  catch (err) { $("#startErr").textContent = err.message || "Could not read that folder."; }
+});
+
+// ---------------- Events ----------------
+
+$("#list").addEventListener("click", function (e) {
+  var b = e.target.closest(".row"); if (b) select(+b.getAttribute("data-i"), false);
+});
+$("#search").addEventListener("input", renderList);
+$("#filter").addEventListener("change", renderList);
+$("#detail").addEventListener("click", function (e) {
+  var t = e.target, a = S.applicants[S.current];
+  var clip = t.closest(".clip"), doc = t.closest(".doc"), sc = t.closest(".vote");
+  if (clip) playClip(+clip.getAttribute("data-k"), true);
+  else if (doc) showDoc(+doc.getAttribute("data-d"));
+  else if (t.id === "docClose") closeDoc();
+  else if (t.id === "docTab") docAction("tab");
+  else if (t.id === "docDown") docAction("download");
+  else if (sc) setVote(sc.getAttribute("data-v"));
+  else if (t.id === "prevA") step(-1, false);
+  else if (t.id === "nextA") step(1, false);
+});
+$("#detail").addEventListener("change", function (e) {
+  var t = e.target, a = S.applicants[S.current];
+  if (t.id === "flag") { review(a).flag = t.checked; touch(a); }
+  else if (t.hasAttribute("data-c")) { var v = review(a).r[t.getAttribute("data-c")]; t.value = filled(v) ? v : ""; } // show the stored (in-range) value
+});
+$("#detail").addEventListener("input", function (e) {
+  var t = e.target, a = S.applicants[S.current], r = review(a);
+  if (t.id === "comment") r.comment = t.value;
+  else if (t.id === "recommend") r.recommend = t.value;
+  else if (t.hasAttribute("data-n")) r.notes[t.getAttribute("data-n")] = t.value;
+  else if (t.hasAttribute("data-c")) {
+    var id = t.getAttribute("data-c"), c = RUBRIC.filter(function (x) { return x.id === id; })[0], n = parseFloat(t.value);
+    if (t.value.trim() === "" || isNaN(n)) delete r.r[id]; else r.r[id] = Math.max(0, Math.min(c.max, n));
+    paintTotal();
+  } else return;
+  touch(a);
+});
+$("#sheet").addEventListener("change", function (e) {
+  var t = e.target, key = t.getAttribute("data-key");
+  if (!key || !S.chair) return;
+  setDecision(key, t.getAttribute("data-f"), t.value.trim());
+  persist(); renderList();
+});
+$$(".stage").forEach(function (b) { b.addEventListener("click", function () { setStage(b.getAttribute("data-stage")); }); });
+$("#exportBtn").addEventListener("click", function () { download(scoresFileName(S.stage, S.reviewer), toCsv(rowsFor(S.stage))); });
+$("#combineBtn").addEventListener("click", function () { showCombine(); });
+$("#copyBtn").addEventListener("click", saveLocalCopy);
+$("#blindBtn").addEventListener("click", function () {
+  S.blind = !S.blind;
+  this.setAttribute("aria-pressed", String(S.blind));
+  this.textContent = S.blind ? "Show names" : "Hide names";
+  var p = $("#player"), t = p ? p.currentTime : 0, k = S.clip, playing = p && !p.paused;
+  select(S.current, false);
+  if (k > 0) playClip(k, false);
+  if (t) { var np = $("#player"); np.addEventListener("loadedmetadata", function () { np.currentTime = t; if (playing) np.play().catch(function () {}); }, { once: true }); }
+});
+
+document.addEventListener("keydown", function (e) {
+  if ($("#app").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!$("#overlay").hidden) { if (e.key === "Escape" && !S.busy) $("#overlay").hidden = true; return; }
+  var tag = e.target.tagName, typing = tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT";
+  if (typing) { if (e.key === "Escape") { e.target.blur(); $("#detail").focus(); } return; }
+  var p = $("#player"), a = S.applicants[S.current];
+  if (!a || !p) return;
+  var k = e.key, used = true;
+  if (k === " ") { if (p.src) { if (p.paused) p.play().catch(function () {}); else p.pause(); } }
+  else if (k === "ArrowLeft") p.currentTime = Math.max(0, p.currentTime - 15);
+  else if (k === "ArrowRight") { if (isFinite(p.duration)) p.currentTime = Math.min(p.duration - 0.2, p.currentTime + 15); }
+  else if (k === "ArrowDown") playClip(S.clip + 1, true);
+  else if (k === "ArrowUp") playClip(S.clip - 1, true);
+  else if (k === "]") step(1, true);
+  else if (k === "[") step(-1, true);
+  else if (S.stage === "prescreen" && /^[ymn]$/i.test(k)) setVote(k.toUpperCase());
+  else if (k === "f" || k === "F") { var f = $("#flag"); f.checked = !f.checked; review(a).flag = f.checked; touch(a); }
+  else if (k === "c" || k === "C") $("#comment").focus();
+  else if ((k === "d" || k === "D") && a.docs.length && !S.blind) showDoc(((S.doc < 0 ? (e.shiftKey ? 0 : -1) : S.doc) + (e.shiftKey ? a.docs.length - 1 : 1)) % a.docs.length);
+  else used = false;
+  if (used) e.preventDefault();
+});
+
+// For automated testing.
+window.CMReview = { docxToHtml: docxToHtml, rtfToText: rtfToText, showDoc: showDoc, readZip: readZip, copyAll: copyAll, walk: walk, aiffToWav: aiffToWav, decodeToWav: decodeToWav, begin: begin, state: S, parseCsv: parseCsv, toCsv: toCsv, rowsFor: rowsFor, decisionRows: decisionRows, prescreenResults: prescreenResults, finalsResults: finalsResults, setStage: setStage, setDecision: setDecision, takeScoreFile: takeScoreFile, showCombine: showCombine, persist: persist };
+})();
+</script>
+</body>
+</html>
