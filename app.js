@@ -159,7 +159,11 @@
   function ext(name) { var m = /\.[A-Za-z0-9]{1,8}$/.exec(name); return m ? m[0].toLowerCase() : ""; }
   // Safe for Windows, macOS and Box file names.
   function clean(s, max) {
-    s = String(s).replace(/[\u0000-\u001f\u007f<>:"\/\\|?*]/g, " ").replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
+    s = String(s);
+    try { s = s.normalize("NFC"); } catch (e) { /* keep as typed */ }
+    // Control, invisible formatting and private-use characters, then the reserved punctuation.
+    s = s.replace(/[\udb80-\udbff][\udc00-\udfff]/g, " ")
+      .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ue000-\uf8ff\ufeff\ufff0-\uffff<>:"\/\\|?*]/g, " ").replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
     return s.slice(0, max || 60).trim() || "Untitled";
   }
   function lettersOnly(s) {
