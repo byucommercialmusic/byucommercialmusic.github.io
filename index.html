@@ -67,9 +67,16 @@
           <p class="err" id="phone-err"></p>
         </div>
         <div class="field">
-          <label for="instrument">Main instrument or voice <span class="req">*</span></label>
-          <p class="hint">The instrument or vocal studio you are auditioning on.</p>
-          <input id="instrument" type="text" placeholder="e.g. Piano, Contemporary Voice, Music Technology">
+          <label for="instrument">Instrument / studio <span class="req">*</span></label>
+          <p class="hint">The School of Music studio you are auditioning for, as on your School of Music application. Choose from the list or type your own.</p>
+          <input id="instrument" type="text" list="studios" placeholder="e.g. Piano, Contemporary Voice, Music Technology">
+          <datalist id="studios">
+            <option value="Contemporary Voice"><option value="Classical Voice"><option value="Music Technology">
+            <option value="Piano"><option value="Organ"><option value="Guitar"><option value="Percussion"><option value="Harp">
+            <option value="Violin"><option value="Viola"><option value="Cello"><option value="Double Bass">
+            <option value="Flute"><option value="Oboe"><option value="Clarinet"><option value="Bassoon"><option value="Saxophone">
+            <option value="Trumpet"><option value="Horn"><option value="Trombone"><option value="Euphonium"><option value="Tuba">
+          </datalist>
           <p class="err" id="instrument-err"></p>
         </div>
         <div class="field">

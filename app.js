@@ -276,7 +276,7 @@
     need("firstName", "your first name");
     need("lastName", "your last name");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val("email"))) bad("email", "Enter a valid email address.");
-    need("instrument", "your main instrument or voice");
+    need("instrument", "your instrument or studio");
     if (!val("status")) bad("status", "Choose how you are applying.");
     if (!track()) bad("track", "Choose your track.");
 
@@ -488,7 +488,7 @@
       'th{width:32%;font-weight:600}</style></head><body>' +
       "<h1>" + esc(a.lastName + ", " + a.firstName) + "</h1>" +
       "<p>BYU Commercial Music portfolio: credits and summary. Generated " + esc(d.created.slice(0, 10)) + " from the applicant's answers.</p><table>" +
-      row("Track", d.track) + row("Main instrument or voice", a.instrument) + row("Applying as", a.applyingAs) +
+      row("Track", d.track) + row("Instrument / studio", a.instrument) + row("Applying as", a.applyingAs) +
       row("Email", a.email) + row("Phone", a.phone) +
       row("Software", d.background.software) + row("Musical training", d.background.training) +
       row("Résumé", d.resumeFile) + row("Supporting documents", d.supportingFiles.join("\n")) +

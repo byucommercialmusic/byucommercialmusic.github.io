@@ -58,6 +58,7 @@ aside { border-right: 1px solid var(--line); display: flex; flex-direction: colu
 .row:hover { background: #e9edf2; }
 .row.sel { background: #fff; border-left-color: var(--royal); font-weight: 600; }
 .row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .nm small { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 .row .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
 .badge { flex: none; min-width: 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #dfe3e8; color: var(--muted); }
 .badge.has { background: var(--navy); color: #fff; }
@@ -192,7 +193,7 @@ table.comb td.num { text-align: center; font-variant-numeric: tabular-nums; }
   <div class="layout">
     <aside>
       <div class="tools">
-        <input type="search" id="search" placeholder="Search applicants" aria-label="Search applicants">
+        <input type="search" id="search" placeholder="Search name or instrument" aria-label="Search by name or instrument">
         <select id="filter" aria-label="Filter applicants">
           <option value="all">All applicants</option>
           <option value="todo">Not yet scored</option>
@@ -510,10 +511,12 @@ function hasContent(r) {
     Object.keys(r.notes).some(function (k) { return r.notes[k]; }));
 }
 
+function instOf(a) { return (a.app && a.app.applicant && a.app.applicant.instrument) || ""; } // instrument or studio
+
 function colsFor(stage) {
   return stage === "prescreen"
-    ? ["Folder", "Applicant", "Group", "Vote", "Flagged", "Comments", "Reviewer", "Updated"]
-    : ["Folder", "Applicant", "Group"].concat(RUBRIC.map(function (c) { return c.label; }),
+    ? ["Folder", "Applicant", "Group", "Instrument/Studio", "Vote", "Flagged", "Comments", "Reviewer", "Updated"]
+    : ["Folder", "Applicant", "Group", "Instrument/Studio"].concat(RUBRIC.map(function (c) { return c.label; }),
         ["Total", "Work 1 notes", "Work 2 notes", "Work 3 notes", "Recommendations", "Comments", "Flagged", "Reviewer", "Updated"]);
 }
 function rowsFor(stage) {
@@ -521,10 +524,10 @@ function rowsFor(stage) {
   S.applicants.forEach(function (a) {
     var r = peek(a, stage);
     if (!hasContent(r)) return;
-    if (stage === "prescreen") rows.push([a.key, a.name, a.group, VOTES[r.vote] || "", r.flag ? "yes" : "", r.comment, S.reviewer, r.updated]);
+    if (stage === "prescreen") rows.push([a.key, a.name, a.group, instOf(a), VOTES[r.vote] || "", r.flag ? "yes" : "", r.comment, S.reviewer, r.updated]);
     else {
       var t = totalOf(r);
-      rows.push([a.key, a.name, a.group].concat(
+      rows.push([a.key, a.name, a.group, instOf(a)].concat(
         RUBRIC.map(function (c) { return filled(r.r[c.id]) ? r.r[c.id] : ""; }),
         [t == null ? "" : t, r.notes.work1 || "", r.notes.work2 || "", r.notes.work3 || "", r.recommend, r.comment, r.flag ? "yes" : "", S.reviewer, r.updated]));
     }
@@ -652,7 +655,7 @@ function visible() {
   var base = f === "everyone" ? S.applicants : roster();
   return base.filter(function (a) {
     var r = peek(a) || {};
-    if (q && shown(a).toLowerCase().indexOf(q) < 0) return false;
+    if (q && (shown(a) + " " + instOf(a)).toLowerCase().indexOf(q) < 0) return false;
     if (f === "todo") return !isDone(peek(a), S.stage);
     if (f === "done") return isDone(peek(a), S.stage);
     if (f === "flag") return !!r.flag;
@@ -672,7 +675,8 @@ function renderList() {
   $("#list").innerHTML = vis.map(function (a) {
     var r = peek(a) || {}, i = S.applicants.indexOf(a);
     return '<li><button class="row' + (i === S.current ? " sel" : "") + '" data-i="' + i + '">' +
-      '<span class="nm">' + esc(shown(a)) + (a.group ? ' <span class="grp">' + esc(a.group) + "</span>" : "") + "</span>" +
+      '<span class="nm">' + esc(shown(a)) + (a.group ? ' <span class="grp">' + esc(a.group) + "</span>" : "") +
+        (instOf(a) ? "<small>" + esc(instOf(a)) + "</small>" : "") + "</span>" +
       (r.flag ? '<span class="flagdot" title="Flagged to revisit">⚑</span>' : "") + badge(a) + "</button></li>";
   }).join("") || '<li class="none" style="padding:12px">' +
     (S.stage === "finals" && !all.length ? "No one has been advanced to the finals yet. The chair sets this under “Results and decisions” in the Prescreen stage." : "No applicants match.") + "</li>";
@@ -699,7 +703,7 @@ function select(i, autoplay) {
   if (i < 0 || i >= S.applicants.length) return;
   S.current = i; S.clip = -1;
   var a = S.applicants[i], heard = heardOf(a), p = (a.app && a.app.applicant) || {};
-  var meta = [a.group, a.app && a.app.track, p.instrument, p.applyingAs].filter(Boolean).join(" · ");
+  var meta = [p.instrument && "Instrument/Studio: " + p.instrument, a.group, a.app && a.app.track, p.applyingAs].filter(Boolean).join(" · ");
   var bg = (a.app && a.app.background) || {};
 
   $("#detail").innerHTML =
@@ -1195,7 +1199,7 @@ function contactRow(a, extra) {
   var p = (a.app && a.app.applicant) || {};
   return [a.name, p.firstName || "", p.lastName || "", p.email || "", p.phone || "", p.instrument || "", (a.app && a.app.track) || a.group || "", p.applyingAs || ""].concat(extra || [], [a.key]);
 }
-var CONTACT_COLS = ["Applicant", "First name", "Last name", "Email", "Phone", "Instrument", "Track", "Applying as"];
+var CONTACT_COLS = ["Applicant", "First name", "Last name", "Email", "Phone", "Instrument/Studio", "Track", "Applying as"];
 
 function showCombine() {
   var stage = S.stage, pre = stage === "prescreen";
@@ -1204,10 +1208,10 @@ function showCombine() {
   var head, body;
 
   if (pre) {
-    head = ["Applicant", "Group"].concat(res.reviewers, ["Tally", "Suggested", "Decision", "Comments"]).map(th).join("");
+    head = ["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Tally", "Suggested", "Decision", "Comments"]).map(th).join("");
     body = res.rows.map(function (r) {
       var d = decisionOf(r.a);
-      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(r.a.group) + "</td>" +
+      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(instOf(r.a)) + "</td><td>" + esc(r.a.group) + "</td>" +
         r.votes.map(function (v) { return '<td class="num"><span class="badge' + (v ? " v" + v : "") + '">' + (v || "–") + "</span></td>"; }).join("") +
         '<td class="num">' + (r.y + r.m + r.n ? r.y + "Y " + r.m + "M " + r.n + "N" : "") + "</td>" +
         '<td class="' + (r.suggested === "Discuss" ? "wide" : "") + '">' + esc(r.suggested) + "</td>" +
@@ -1215,10 +1219,10 @@ function showCombine() {
         "<td>" + r.comments.map(esc).join("<br>") + "</td></tr>";
     }).join("");
   } else {
-    head = ["Applicant", "Group"].concat(res.reviewers, ["Average / " + RUBRIC_MAX, "Spread", "Studio score", "In studio?", "Decision", "Comments"]).map(th).join("");
+    head = ["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Average / " + RUBRIC_MAX, "Spread", "Studio score", "In studio?", "Decision", "Comments"]).map(th).join("");
     body = res.rows.map(function (r) {
       var d = decisionOf(r.a);
-      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(r.a.group) + "</td>" +
+      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(instOf(r.a)) + "</td><td>" + esc(r.a.group) + "</td>" +
         r.totals.map(function (t) { return '<td class="num">' + (t == null ? "" : t) + "</td>"; }).join("") +
         '<td class="num"><strong>' + (r.avg == null ? "" : r.avg.toFixed(1)) + "</strong></td>" +
         '<td class="num' + (r.spread >= 10 ? " wide" : "") + '">' + (r.spread == null ? "" : r.spread) + "</td>" +
@@ -1261,19 +1265,19 @@ function showCombine() {
   $("#expResults").onclick = function () {
     var out;
     if (pre) {
-      out = [["Applicant", "Group"].concat(res.reviewers, ["Yes", "Maybe", "No", "Suggested", "Decision", "Flagged by", "Comments", "Folder"])];
+      out = [["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Yes", "Maybe", "No", "Suggested", "Decision", "Flagged by", "Comments", "Folder"])];
       res.rows.forEach(function (r) {
-        out.push([r.a.name, r.a.group].concat(r.votes.map(function (v) { return VOTES[v] || ""; }),
+        out.push([r.a.name, instOf(r.a), r.a.group].concat(r.votes.map(function (v) { return VOTES[v] || ""; }),
           [r.y, r.m, r.n, r.suggested, decisionOf(r.a).pre || "", r.flagged.join("; "), r.comments.join(" | "), r.a.key]));
       });
       download("Prescreen results.csv", toCsv(out));
     } else {
-      out = [["Applicant", "Group"].concat(res.reviewers, ["Average", "Reviewers", "Spread"],
+      out = [["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Average", "Reviewers", "Spread"],
         RUBRIC.map(function (c) { return c.label + " (avg of " + c.max + ")"; }),
         ["Studio audition score", "Accepted to studio", "Final decision", "Comments", "Folder"])];
       res.rows.forEach(function (r) {
         var d = decisionOf(r.a);
-        out.push([r.a.name, r.a.group].concat(r.totals.map(function (t) { return t == null ? "" : t; }),
+        out.push([r.a.name, instOf(r.a), r.a.group].concat(r.totals.map(function (t) { return t == null ? "" : t; }),
           [r.avg == null ? "" : r.avg.toFixed(2), r.n, r.spread == null ? "" : r.spread],
           r.crit.map(function (v) { return v == null ? "" : v.toFixed(2); }),
           [d.studio || "", d.studioOk || "", d.fin || "", r.comments.join(" | "), r.a.key]));
