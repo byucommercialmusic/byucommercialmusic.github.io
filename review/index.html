@@ -1163,8 +1163,14 @@ function prescreenResults() {
       comments: g.reviewers.map(function (w) { var r = g.sets[w][a.key]; return r && r.comment ? w + ": " + r.comment : ""; }).filter(Boolean),
       flagged: g.reviewers.filter(function (w) { var r = g.sets[w][a.key]; return r && r.flag; }) };
   });
+  if (preSort() === "votes") { // most Yes first: Yes counts 2, Maybe 1, as on the prescreen sheet
+    rows = rows.map(function (r, i) { return { r: r, i: i }; }).sort(function (p, q) {
+      return (2 * q.r.y + q.r.m) - (2 * p.r.y + p.r.m) || q.r.y - p.r.y || p.r.n - q.r.n || p.i - q.i;
+    }).map(function (x) { return x.r; });
+  }
   return { reviewers: g.reviewers, rows: rows };
 }
+function preSort() { try { return localStorage.getItem("cmreview2:preSort") === "votes" ? "votes" : "name"; } catch (e) { return "name"; } }
 
 function finalsResults() {
   var g = gather("finals");
@@ -1242,12 +1248,14 @@ function showCombine() {
     '<button class="btn primary" id="expResults">Export ' + (pre ? "prescreen" : "finals") + " results</button>" +
     '<button class="btn" id="expList">' + (pre ? "Export finalists (audition letters)" : "Export acceptance list") + "</button>" +
     (S.chair ? '<button class="btn" id="expDec">Export decisions</button>' : "") +
+    (pre ? '<label class="quiet">Sort by <select id="preSort"><option value="name">Name</option><option value="votes"' + (preSort() === "votes" ? " selected" : "") + '>Most Yes votes</option></select></label>' : "") +
     '<button class="btn" id="combAdd">Add score files…</button><input type="file" id="combFiles" accept=".csv" multiple hidden>' +
     '<button class="btn" id="combClose">Close</button></div>' +
     '<table class="comb"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>";
   $("#overlay").hidden = false;
 
   $("#combClose").onclick = function () { $("#overlay").hidden = true; renderList(); if (S.current < 0 || ($("#filter").value !== "everyone" && roster().indexOf(S.applicants[S.current]) < 0)) setStage(S.stage); };
+  if ($("#preSort")) $("#preSort").onchange = function () { try { localStorage.setItem("cmreview2:preSort", this.value); } catch (e) { /* not saved */ } showCombine(); };
   $("#combAdd").onclick = function () { $("#combFiles").click(); };
   $("#combFiles").onchange = async function (e) {
     var fs = Array.prototype.slice.call(e.target.files);
