@@ -1,10 +1,10 @@
-// Direct upload of the finished .zip to Box.
+// Direct upload of an applicant's files to Box.
 //
 // The page asks the upload service (config.js: uploadServiceUrl) for a
-// short-lived pass that can only upload into one new, empty folder, sends the
-// .zip straight from this browser to Box, then tells the service it is done
-// so the file is filed in the submissions folder. Nothing about the applicant
-// is sent to the upload service.
+// short-lived pass that can only upload into one new, empty folder, and sends
+// each file straight from this browser to Box. When every file is in, it
+// tells the service, which names the folder after the applicant. That folder
+// name is the only thing about the applicant sent to the upload service.
 (function () {
   "use strict";
 
@@ -21,7 +21,7 @@
   function ask(serviceUrl, path, body) {
     return fetch(serviceUrl.replace(/\/+$/, "") + path, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {})
-    });
+    }).catch(function () { throw fail("the upload service could not be reached"); });
   }
 
   // folderId is given only when renewing the pass for an upload already under way.
@@ -66,12 +66,15 @@
   }
 
   async function simple(zip, name, st, onProgress) {
-    var form = new FormData();
-    form.append("attributes", JSON.stringify({ name: name, parent: { id: st.pass.folderId } }));
-    form.append("file", zip, name);
-    var r = await send("POST", UPLOAD + "/files/content", st.pass.token, {}, form, function (n) { onProgress(Math.min(n, zip.size), zip.size); });
-    if (r.status !== 201) throw boxError(r, "Box did not accept the upload");
-    return r.body.entries[0];
+    for (var attempt = 1; ; attempt++) {
+      var form = new FormData();
+      form.append("attributes", JSON.stringify({ name: name, parent: { id: st.pass.folderId } }));
+      form.append("file", zip, name);
+      var r = await send("POST", UPLOAD + "/files/content", st.pass.token, {}, form, function (n) { onProgress(Math.min(n, zip.size)); });
+      if (r.status === 401 && attempt <= 2) { st.pass = await getPass(st.serviceUrl, st.pass.folderId); continue; }
+      if (r.status !== 201) throw boxError(r, "Box did not accept " + name);
+      return r.body.entries[0];
+    }
   }
 
   async function chunked(zip, name, st, onProgress) {
@@ -90,7 +93,7 @@
         try {
           var p = await send("PUT", base, st.pass.token,
             { "Content-Type": "application/octet-stream", "Digest": digest, "Content-Range": "bytes " + start + "-" + (end - 1) + "/" + zip.size },
-            piece, (function (s) { return function (n) { onProgress(Math.min(s + n, zip.size), zip.size); }; })(start));
+            piece, (function (s) { return function (n) { onProgress(Math.min(s + n, zip.size)); }; })(start));
           if (p.status === 401 && attempt <= 2) { st.pass = await getPass(st.serviceUrl, st.pass.folderId); continue; }
           if (p.status !== 200) throw boxError(p, "Box did not accept part of the upload");
           parts.push(p.body.part);
@@ -113,36 +116,36 @@
     throw fail("Box took too long to finish the upload.");
   }
 
-  function stamp() {
-    var d = new Date();
-    function two(n) { return (n < 10 ? "0" : "") + n; }
-    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + two(d.getMinutes());
-  }
-
-  // Uploads `zip` as `name`. If the applicant has submitted before, the upload
-  // service keeps both files and adds the date and time to the newer one's
-  // name. Resolves { name, id } with the name the file ended up with.
-  async function upload(zip, name, serviceUrl, onProgress) {
+  // Uploads every { name, blob } in `files` into a new folder, then asks the
+  // service to name that folder `folderName`. onProgress(bytesDone, bytesTotal,
+  // currentFileName). Resolves { folder, count, bytes } with the folder's final
+  // name (the date and time are added if the applicant has submitted before).
+  async function uploadFiles(files, folderName, serviceUrl, onProgress) {
     onProgress = onProgress || function () {};
+    var total = files.reduce(function (sum, f) { return sum + f.blob.size; }, 0);
     var st = { serviceUrl: serviceUrl, pass: await getPass(serviceUrl) };
-    var go = zip.size > SIMPLE_LIMIT ? chunked : simple;
-    var used = name, file;
-    try {
-      file = await go(zip, used, st, onProgress);
-    } catch (err) {
-      if (err.status !== 409) throw err;
-      used = name.replace(/\.zip$/i, "") + " resubmitted " + stamp() + ".zip";
-      file = await go(zip, used, st, onProgress);
+    var before = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var go = f.blob.size > SIMPLE_LIMIT ? chunked : simple;
+      await go(f.blob, f.name, st, (function (base, nm) { return function (n) { onProgress(base + n, total, nm); }; })(before, f.name));
+      before += f.blob.size;
+      onProgress(before, total, f.name);
     }
-    // Ask the service to file it in the submissions folder. If this call is
-    // lost the file is still safely in Box and is filed automatically later.
-    try {
-      var res = await ask(serviceUrl, "/done", { folderId: st.pass.folderId });
-      var info = await res.json();
-      if (res.ok && info.files && info.files.length) used = info.files[0];
-    } catch (e) { /* see above */ }
-    return { name: used, id: file && file.id };
+
+    var why = "";
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      try {
+        var res = await ask(serviceUrl, "/done", { folderId: st.pass.folderId, name: folderName, count: files.length });
+        var info = await res.json();
+        if (res.ok && info.folder) return { folder: info.folder, count: files.length, bytes: total };
+        why = info.error || "";
+        if (res.status < 500) break; // the service has answered; asking again will not help
+      } catch (e) { /* network trouble: try again */ }
+      await wait(2000 * attempt);
+    }
+    throw fail(why || "The files were sent but the submission could not be confirmed.");
   }
 
-  window.CMUpload = { upload: upload };
+  window.CMUpload = { uploadFiles: uploadFiles };
 })();

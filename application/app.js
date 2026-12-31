@@ -446,7 +446,7 @@
     entries.push({ name: data.resumeFile, blob: res });
 
     files("supporting").forEach(function (f) {
-      var nm = "Supporting/" + clean(f.name.replace(/\.[A-Za-z0-9]{1,8}$/, ""), 80) + ext(f.name);
+      var nm = "Supporting - " + clean(f.name.replace(/\.[A-Za-z0-9]{1,8}$/, ""), 80) + ext(f.name);
       data.supportingFiles.push(nm);
       entries.push({ name: nm, blob: f });
     });
@@ -498,11 +498,48 @@
   // ---------- Build ----------
 
   var lastUrl = null;
+  var lastEntries = null, lastZipName = "";
   var DIRECT = !!(C.uploadServiceUrl && window.CMUpload);
   if (DIRECT) {
     $("#makeBtn").textContent = "Submit my portfolio";
+    $("#lede").textContent = "Fill in this form, and it will name your files correctly and submit your portfolio for you.";
+    $("#makeHint").textContent = "This uploads your files to the Commercial Music submissions folder. Keep this page open until it says your portfolio has been submitted.";
     $("#privacyNote").textContent = "Your files stay on your computer until you press Submit at the end. They are then sent directly to the Commercial Music submissions folder on Box and nowhere else. Entries are not saved if you close or reload the page.";
-    $("#makeHint").textContent = "This packages your files into one .zip, saves a copy to your Downloads folder, and uploads it to the Commercial Music submissions folder. Keep this page open until it says your portfolio has been submitted.";
+  }
+
+  function setProgress(pct, text) {
+    $("#progFill").style.width = pct + "%";
+    $("#progText").textContent = text;
+  }
+
+  // application.json and the credits page, followed by the applicant's files.
+  function allEntries(c) {
+    return [
+      { name: "application.json", blob: new Blob([JSON.stringify(c.data, null, 2)], { type: "application/json" }) },
+      { name: "Credits and Summary.html", blob: new Blob([creditsHtml(c.data)], { type: "text/html" }) }
+    ].concat(c.entries);
+  }
+
+  async function makeZip(entries) {
+    var zip = await window.CMZip.buildZip(entries, function (done, total) {
+      var pct = total ? Math.round((done / total) * 100) : 100;
+      setProgress(pct, "Packaging your files… " + pct + "%");
+    });
+    if (zip.size >= MAX_BYTES) throw new Error("The finished .zip is " + mb(zip.size) + ", over the " + C.maxZipMB + " MB limit.");
+    return zip;
+  }
+
+  function saveZip(zip, zipName) {
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(zip);
+    window.__cmLastZip = zip; // kept so the download link keeps working
+    var again = $("#againBtn");
+    again.href = lastUrl;
+    again.download = zipName;
+    $("#zipName").textContent = zipName;
+    $$(".zipNameRepeat").forEach(function (e) { e.textContent = zipName; });
+    $("#zipSize").textContent = mb(zip.size);
+    again.click();
   }
 
   async function build() {
@@ -510,7 +547,8 @@
     var errors = validate();
     if (errors.length) { showErrors(errors); return; }
 
-    // Open the Box tab now, while the click still counts as the applicant's
+    // Without the upload service, the applicant finishes on the Box upload
+    // page. Open that tab now, while the click still counts as the applicant's
     // own action (browsers block tabs opened later). It shows a short holding
     // message, then goes to Box once the .zip has been downloaded.
     var boxTab = null;
@@ -528,68 +566,50 @@
     var btn = $("#makeBtn");
     btn.disabled = true;
     $("#progress").hidden = false;
-    $("#progFill").style.width = "0%";
-    $("#progText").textContent = "Packaging your files…";
+    $("#sent").hidden = true;
+    $("#done").hidden = true;
+    $("#failNote").hidden = true;
+    setProgress(0, DIRECT ? "Getting your files ready…" : "Packaging your files…");
 
     try {
       var c = await collect();
-      var zipName = lettersOnly(c.data.applicant.firstName + c.data.applicant.lastName) + "CommercialMusic.zip";
-      c.data.zipFile = zipName;
-      var entries = [
-        { name: "application.json", blob: new Blob([JSON.stringify(c.data, null, 2)], { type: "application/json" }) },
-        { name: "Credits and Summary.html", blob: new Blob([creditsHtml(c.data)], { type: "text/html" }) }
-      ].concat(c.entries);
+      var baseName = lettersOnly(c.data.applicant.firstName + c.data.applicant.lastName) + "CommercialMusic";
+      var zipName = baseName + ".zip";
 
-      var zip = await window.CMZip.buildZip(entries, function (done, total) {
-        var pct = total ? Math.round((done / total) * 100) : 100;
-        $("#progFill").style.width = pct + "%";
-        $("#progText").textContent = "Packaging your files… " + pct + "%";
-      });
-
-      if (zip.size >= MAX_BYTES) throw new Error("The finished .zip is " + mb(zip.size) + ", over the " + C.maxZipMB + " MB limit.");
-
-      if (lastUrl) URL.revokeObjectURL(lastUrl);
-      lastUrl = URL.createObjectURL(zip);
-      window.__cmLastZip = zip; // kept so the download link keeps working
-
-      var again = $("#againBtn");
-      again.href = lastUrl;
-      again.download = zipName;
-      $("#zipName").textContent = zipName;
-      $$(".zipNameRepeat").forEach(function (e) { e.textContent = zipName; });
-      $("#zipSize").textContent = mb(zip.size);
-      built = true;
-      again.click();
-
-      $("#sent").hidden = true;
-      $("#done").hidden = true;
-      $("#failNote").hidden = true;
       if (DIRECT) {
         try {
-          $("#progFill").style.width = "0%";
-          $("#progText").textContent = "Uploading to Box… keep this page open.";
-          var sent = await window.CMUpload.upload(zip, zipName, C.uploadServiceUrl, function (done, total) {
+          var list = allEntries(c);
+          var sent = await window.CMUpload.uploadFiles(list, baseName, C.uploadServiceUrl, function (done, total, name) {
             var pct = total ? Math.floor((done / total) * 100) : 0;
-            $("#progFill").style.width = pct + "%";
-            $("#progText").textContent = pct >= 100 ? "Finishing the upload… keep this page open." : "Uploading to Box… " + pct + "%. Keep this page open.";
+            setProgress(pct, pct >= 100 ? "Finishing… keep this page open." : "Uploading " + name + "… " + pct + "% of your portfolio sent. Keep this page open.");
           });
-          $("#progFill").style.width = "100%";
-          $("#progText").textContent = "Submitted.";
-          $("#sentName").textContent = sent.name;
-          $("#sentSize").textContent = mb(zip.size);
+          setProgress(100, "Submitted.");
+          lastEntries = list;
+          lastZipName = zipName;
+          $("#sentName").textContent = sent.folder;
+          $("#sentCount").textContent = sent.count;
+          $("#sentSize").textContent = mb(sent.bytes);
           $("#sentWhen").textContent = new Date().toLocaleString();
+          var ul = $("#sentList");
+          ul.textContent = "";
+          list.forEach(function (f) { var li = document.createElement("li"); li.textContent = f.name; ul.appendChild(li); });
           $("#sent").hidden = false;
+          built = true;
           $("#sent").scrollIntoView({ block: "start" });
           $("#sent").focus({ preventScroll: true });
           return;
         } catch (upErr) {
-          // Fall back to the Box upload page; the .zip is already in Downloads.
+          // Fall back to a .zip and the Box upload page.
           $("#failWhy").textContent = (upErr && upErr.message) || "unknown problem";
           $("#failNote").hidden = false;
         }
       }
 
-      $("#progText").textContent = "Done.";
+      c.data.zipFile = zipName;
+      var zip = await makeZip(allEntries(c));
+      saveZip(zip, zipName);
+      built = true;
+      setProgress(100, "Done.");
       $("#done").hidden = false;
       $("#autoNote").hidden = !boxTab;
       $("#manualNote").hidden = !!boxTab || DIRECT;
@@ -602,13 +622,34 @@
       $("#done").scrollIntoView({ block: "start" });
       $("#done").focus({ preventScroll: true });
     } catch (err) {
-      showErrors([{ id: "makeBtn", msg: (err && err.message) || "Something went wrong while packaging your files." }]);
+      showErrors([{ id: "makeBtn", msg: (err && err.message) || "Something went wrong while preparing your files." }]);
       $("#progress").hidden = true;
       if (boxTab) { try { boxTab.close(); } catch (e) { /* ignore */ } }
     } finally {
       btn.disabled = false;
     }
   }
+
+  // After a direct upload: an optional .zip of exactly what was submitted.
+  $("#copyBtn").addEventListener("click", async function () {
+    if (!lastEntries) return;
+    var b = this;
+    b.disabled = true;
+    $("#progress").hidden = false;
+    try {
+      var zip = await makeZip(lastEntries);
+      var url = URL.createObjectURL(zip);
+      var a = document.createElement("a");
+      a.href = url; a.download = lastZipName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      setProgress(100, "Copy saved to your Downloads folder.");
+    } catch (err) {
+      setProgress(0, "The copy could not be made: " + ((err && err.message) || "unknown problem"));
+    } finally {
+      b.disabled = false;
+    }
+  });
 
   $("#form").addEventListener("submit", function (e) { e.preventDefault(); build(); });
   document.addEventListener("input", function () { if (built) built = false; });

@@ -21,7 +21,7 @@
   <div class="wrap">
     <p class="eyebrow">Commercial Music</p>
     <h1>Portfolio Submission</h1>
-    <p class="lede">Fill in this form, and it will package your portfolio into one correctly named .zip file for you to upload.</p>
+    <p class="lede" id="lede">Fill in this form, and it will package your portfolio into one correctly named .zip file for you to upload.</p>
   </div>
 </section>
 
@@ -181,8 +181,12 @@
 
   <section class="done" id="sent" hidden tabindex="-1" aria-labelledby="sent-h">
     <h2 id="sent-h"><span class="num">6</span> Your portfolio has been submitted</h2>
-    <p><strong id="sentName"></strong> (<span id="sentSize"></span>) was uploaded to the Commercial Music submissions folder on <span id="sentWhen"></span>. You do not need to do anything else.</p>
-    <p>A copy was also saved to your Downloads folder for your records. If you need to change something before the deadline, edit the form above and submit again; the newer submission will be kept alongside the first.</p>
+    <p><strong><span id="sentCount"></span> files</strong> (<span id="sentSize"></span>) were uploaded to the Commercial Music submissions folder as <strong id="sentName"></strong> on <span id="sentWhen"></span>. You do not need to do anything else.</p>
+    <ul id="sentList"></ul>
+    <p>If you need to change something before the deadline, edit the form above and submit again; the newer submission will be kept alongside the first.</p>
+    <p class="actions">
+      <button type="button" class="btn" id="copyBtn">Download a copy for your records (.zip)</button>
+    </p>
   </section>
 
   <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-h">
