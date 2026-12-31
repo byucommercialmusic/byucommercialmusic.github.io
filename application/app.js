@@ -508,9 +508,7 @@
   if (DIRECT) {
     $("#makeBtn").textContent = "Submit my portfolio";
     $("#makeTitle").textContent = "Submit your portfolio";
-    $("#lede").textContent = "Fill in this form to submit your portfolio. It names your files correctly as you go.";
     $("#makeHint").textContent = "This uploads your files to the Commercial Music submissions folder. Keep this page open until it says your portfolio has been submitted.";
-    $("#privacyNote").textContent = "Your files stay on your computer until you press Submit at the end. They are then sent directly to the Commercial Music submissions folder on Box and nowhere else. Entries are not saved if you close or reload the page.";
   }
 
   function setProgress(pct, text) {
