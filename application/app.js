@@ -191,7 +191,7 @@
     $("#meterText").textContent = total >= MAX_BYTES
       ? "Your files total " + mb(total) + ", which is over the " + C.maxZipMB + " MB limit. Use smaller files (for example MP3 instead of WAV, or lower-resolution video)."
       : "Files selected: " + mb(total) + " of " + C.maxZipMB + " MB allowed.";
-    if (!total) $("#meterText").textContent = "No files selected yet. The .zip must be under " + C.maxZipMB + " MB.";
+    if (!total) $("#meterText").textContent = "No files selected yet. Your files must total under " + C.maxZipMB + " MB.";
     return total;
   }
 
@@ -343,7 +343,7 @@
   function showErrors(errors) {
     var box = $("#errors");
     box.innerHTML = "<h3>" + errors.length + (errors.length === 1 ? " thing needs" : " things need") +
-      " fixing before the .zip can be created</h3><ul>" +
+      " fixing before you can finish</h3><ul>" +
       errors.map(function (e) { return '<li><a href="#' + esc(e.id) + '">' + esc(e.msg) + "</a></li>"; }).join("") + "</ul>";
     box.hidden = false;
     box.focus();
@@ -502,6 +502,7 @@
   var DIRECT = !!(C.uploadServiceUrl && window.CMUpload);
   if (DIRECT) {
     $("#makeBtn").textContent = "Submit my portfolio";
+    $("#makeTitle").textContent = "Submit your portfolio";
     $("#lede").textContent = "Fill in this form, and it will name your files correctly and submit your portfolio for you.";
     $("#makeHint").textContent = "This uploads your files to the Commercial Music submissions folder. Keep this page open until it says your portfolio has been submitted.";
     $("#privacyNote").textContent = "Your files stay on your computer until you press Submit at the end. They are then sent directly to the Commercial Music submissions folder on Box and nowhere else. Entries are not saved if you close or reload the page.";
