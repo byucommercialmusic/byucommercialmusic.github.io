@@ -8,7 +8,7 @@ window.CM_CONFIG = {
   // Address of the upload service (the Cloudflare Worker). When this is set,
   // the form uploads the .zip to Box by itself and only falls back to the Box
   // upload page above if that fails. Leave it "" to always use the Box page.
-  uploadServiceUrl: "",
+  uploadServiceUrl: "https://cm-upload.byucommercialmusic.workers.dev",
 
   // Shown at the top of the form.
   deadlineText: "December 1",
