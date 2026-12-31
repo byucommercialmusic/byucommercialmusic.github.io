@@ -5,6 +5,11 @@ window.CM_CONFIG = {
   // Commercial Music auditions page).
   boxUploadUrl: "https://byu.app.box.com/f/0b4a45f776d042a883ad4f33c9e6bc1b",
 
+  // Address of the upload service (the Cloudflare Worker). When this is set,
+  // the form uploads the .zip to Box by itself and only falls back to the Box
+  // upload page above if that fails. Leave it "" to always use the Box page.
+  uploadServiceUrl: "",
+
   // Shown at the top of the form.
   deadlineText: "December 1",
 

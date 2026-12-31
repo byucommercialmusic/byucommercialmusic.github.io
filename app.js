@@ -498,6 +498,12 @@
   // ---------- Build ----------
 
   var lastUrl = null;
+  var DIRECT = !!(C.uploadServiceUrl && window.CMUpload);
+  if (DIRECT) {
+    $("#makeBtn").textContent = "Submit my portfolio";
+    $("#privacyNote").textContent = "Your files stay on your computer until you press Submit at the end. They are then sent directly to the Commercial Music submissions folder on Box and nowhere else. Entries are not saved if you close or reload the page.";
+    $("#makeHint").textContent = "This packages your files into one .zip, saves a copy to your Downloads folder, and uploads it to the Commercial Music submissions folder. Keep this page open until it says your portfolio has been submitted.";
+  }
 
   async function build() {
     clearErrors();
@@ -508,7 +514,7 @@
     // own action (browsers block tabs opened later). It shows a short holding
     // message, then goes to Box once the .zip has been downloaded.
     var boxTab = null;
-    try { boxTab = window.open("", "_blank"); } catch (e) { boxTab = null; }
+    if (!DIRECT) { try { boxTab = window.open("", "_blank"); } catch (e) { boxTab = null; } }
     if (boxTab) {
       try {
         boxTab.document.title = "Packaging your portfolio…";
@@ -552,12 +558,41 @@
       $("#zipName").textContent = zipName;
       $$(".zipNameRepeat").forEach(function (e) { e.textContent = zipName; });
       $("#zipSize").textContent = mb(zip.size);
-      $("#progText").textContent = "Done.";
-      $("#done").hidden = false;
       built = true;
       again.click();
+
+      $("#sent").hidden = true;
+      $("#done").hidden = true;
+      $("#failNote").hidden = true;
+      if (DIRECT) {
+        try {
+          $("#progFill").style.width = "0%";
+          $("#progText").textContent = "Uploading to Box… keep this page open.";
+          var sent = await window.CMUpload.upload(zip, zipName, C.uploadServiceUrl, function (done, total) {
+            var pct = total ? Math.floor((done / total) * 100) : 0;
+            $("#progFill").style.width = pct + "%";
+            $("#progText").textContent = pct >= 100 ? "Finishing the upload… keep this page open." : "Uploading to Box… " + pct + "%. Keep this page open.";
+          });
+          $("#progFill").style.width = "100%";
+          $("#progText").textContent = "Submitted.";
+          $("#sentName").textContent = sent.name;
+          $("#sentSize").textContent = mb(zip.size);
+          $("#sentWhen").textContent = new Date().toLocaleString();
+          $("#sent").hidden = false;
+          $("#sent").scrollIntoView({ block: "start" });
+          $("#sent").focus({ preventScroll: true });
+          return;
+        } catch (upErr) {
+          // Fall back to the Box upload page; the .zip is already in Downloads.
+          $("#failWhy").textContent = (upErr && upErr.message) || "unknown problem";
+          $("#failNote").hidden = false;
+        }
+      }
+
+      $("#progText").textContent = "Done.";
+      $("#done").hidden = false;
       $("#autoNote").hidden = !boxTab;
-      $("#manualNote").hidden = !!boxTab;
+      $("#manualNote").hidden = !!boxTab || DIRECT;
       if (boxTab) {
         var tab = boxTab;
         setTimeout(function () {
