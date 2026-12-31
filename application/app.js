@@ -186,6 +186,11 @@
   function updateMeter() {
     var total = allFiles().reduce(function (s, f) { return s + f.size; }, 0);
     var fill = $("#meterFill");
+    if (DIRECT) { // direct upload has no total size limit
+      fill.parentNode.hidden = true;
+      $("#meterText").textContent = total ? "Files selected: " + mb(total) + "." : "No files selected yet.";
+      return total;
+    }
     fill.style.width = Math.min(100, (total / MAX_BYTES) * 100) + "%";
     fill.classList.toggle("over", total >= MAX_BYTES);
     $("#meterText").textContent = total >= MAX_BYTES
@@ -333,7 +338,7 @@
     if (badSupport.length) bad("supporting", "Not a PDF: " + badSupport.join(", ") + ". " + PDF_HELP, "Supporting documents must be PDFs.");
     need("software", "the software you work in");
 
-    if (updateMeter() >= MAX_BYTES) {
+    if (updateMeter() >= MAX_BYTES && !DIRECT) {
       errors.push({ id: "meterText", msg: "Your files are over the " + C.maxZipMB + " MB limit." });
     }
     if (!$("#certify").checked) bad("certify", "Check the box to certify your submission.");
@@ -503,7 +508,7 @@
   if (DIRECT) {
     $("#makeBtn").textContent = "Submit my portfolio";
     $("#makeTitle").textContent = "Submit your portfolio";
-    $("#lede").textContent = "Fill in this form, and it will name your files correctly and submit your portfolio for you.";
+    $("#lede").textContent = "Fill in this form to submit your portfolio. It names your files correctly as you go.";
     $("#makeHint").textContent = "This uploads your files to the Commercial Music submissions folder. Keep this page open until it says your portfolio has been submitted.";
     $("#privacyNote").textContent = "Your files stay on your computer until you press Submit at the end. They are then sent directly to the Commercial Music submissions folder on Box and nowhere else. Entries are not saved if you close or reload the page.";
   }
@@ -526,7 +531,7 @@
       var pct = total ? Math.round((done / total) * 100) : 100;
       setProgress(pct, "Packaging your files… " + pct + "%");
     });
-    if (zip.size >= MAX_BYTES) throw new Error("The finished .zip is " + mb(zip.size) + ", over the " + C.maxZipMB + " MB limit.");
+    if (!DIRECT && zip.size >= MAX_BYTES) throw new Error("The finished .zip is " + mb(zip.size) + ", over the " + C.maxZipMB + " MB limit.");
     return zip;
   }
 
