@@ -84,8 +84,8 @@
       '</div>' +
 
       '<div class="field"><label for="' + p + 'file">Recording (audio or video file) <span class="req">*</span></label>' +
-        '<p class="hint">Upload the file itself, not a link. MP3, M4A, WAV, MP4 or MOV recommended.</p>' +
-        '<input id="' + p + 'file" type="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.mp4,.mov,.m4v">' +
+        '<p class="hint">Upload the file itself, not a link. <strong>MP3, M4A, WAV or MP4 only.</strong> Export or convert other formats (AIFF, FLAC, MOV and so on) to one of these first.</p>' +
+        '<input id="' + p + 'file" type="file" accept=".mp3,.m4a,.wav,.mp4,audio/mpeg,audio/mp4,audio/wav,video/mp4">' +
         '<p class="picked" id="' + p + 'file-picked"></p><p class="err" id="' + p + 'file-err"></p></div>' +
 
       '<div class="grid two">' +
@@ -249,6 +249,8 @@
   // ---------- Validation ----------
 
   var PDF_HELP = "Documents must be PDFs. In Word, Pages or Google Docs, choose File → Export (or Download) as PDF, then choose the PDF here.";
+  var REC_OK = /\.(mp3|m4a|wav|mp4)$/i;
+  var REC_HELP = "Export it from your audio or video software as MP3, M4A or WAV (audio) or MP4 (video), then choose that file here.";
   function notPdf(list) {
     return list.filter(function (f) { return !/\.pdf$/i.test(f.name); }).map(function (f) { return f.name; });
   }
@@ -294,6 +296,7 @@
       var f = files(p + "file")[0];
       if (!f) bad(p + "file", "Choose the recording file.", w + "Choose the recording file.");
       else if (!f.size) bad(p + "file", "This file is empty.", w + "The recording file is empty.");
+      else if (!REC_OK.test(f.name)) bad(p + "file", "“" + f.name + "” is not an MP3, M4A, WAV or MP4 file. " + REC_HELP, w + "The recording must be an MP3, M4A, WAV or MP4 file.");
       if (!val(p + "kind")) bad(p + "kind", "Choose the type of work.", w + "Choose the type of work.");
       if (track() === "Performance") {
         if (!val(p + "shows")) bad(p + "shows", "Choose what this example shows.", w + "Choose what this example shows.");
