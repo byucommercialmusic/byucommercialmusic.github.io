@@ -142,6 +142,10 @@ table.comb td.num { text-align: center; font-variant-numeric: tabular-nums; }
 .docbody.page { line-height: 1.5; }
 .docbody.page p { margin: 0 0 8px; } .docbody.page h4 { margin: 14px 0 6px; color: var(--navy); font-size: 17px; }
 .docbody.page table { border-collapse: collapse; margin: 8px 0; } .docbody.page td { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.docbody.somis th { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; background: var(--wash); font-weight: 600; }
+.docbody.somis th small { font-weight: 400; color: var(--muted); }
+.docbody.somis h5 { margin: 14px 0 4px; font-size: 15px; }
+.docbody.somis pre { margin: 0 0 6px; }
 .docbody pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .docbody img { max-width: 100%; height: auto; display: block; }
 #docFrame { width: 100%; height: 100%; border: 0; display: block; }
@@ -253,7 +257,7 @@ var S = {
   stage: "prescreen", chair: false, heard: {}, decisions: {}, wrote: {},
   others: { prescreen: {}, finals: {} }, extra: { prescreen: {}, finals: {} },
   applicants: [], reviews: { prescreen: {}, finals: {} }, current: -1, clip: -1, blind: false, url: null, saveTimer: null,
-  zipCount: 0, zipErrors: [], all: []
+  zipCount: 0, zipErrors: [], all: [], somis: null, combFilter: ""
 };
 
 // ---------------- CSV ----------------
@@ -708,7 +712,8 @@ function select(i, autoplay) {
 
   $("#detail").innerHTML =
     '<div class="head"><div><h2>' + esc(shown(a)) + "</h2>" +
-      '<p class="meta">' + esc(meta || (a.media.length + " recording" + (a.media.length === 1 ? "" : "s"))) + "</p></div>" +
+      '<p class="meta">' + esc(meta || (a.media.length + " recording" + (a.media.length === 1 ? "" : "s"))) + "</p>" +
+      (!S.blind && a.somis && somisLine(a.somis) ? '<p class="meta">' + esc(somisLine(a.somis)) + "</p>" : "") + "</div>" +
       '<div class="nav"><button class="btn" id="prevA">‹ Previous</button><button class="btn" id="nextA">Next ›</button></div></div>' +
     '<div class="cols"><section><h3>Recordings</h3><div id="clips">' +
       (a.media.map(function (m, k) {
@@ -1102,7 +1107,8 @@ async function showDoc(k) {
     var f = await entry.get();
     if (token !== S.current + ":" + S.doc) return; // moved on while loading
     S.docFile = f;
-    if (/\.pdf$/i.test(name)) frame(new Blob([f], { type: "application/pdf" }), false);
+    if (entry.somis) { body.className = "docbody page somis"; body.innerHTML = somisHtml(a.somis); }
+    else if (/\.pdf$/i.test(name)) frame(new Blob([f], { type: "application/pdf" }), false);
     else if (/\.(html?|xhtml|xml|svg)$/i.test(name)) frame(new Blob([await f.text()], { type: /\.svg$/i.test(name) ? "image/svg+xml" : "text/html;charset=utf-8" }), true);
     else if (IMAGE.test(name)) {
       body.innerHTML = '<img alt="' + esc(name) + '" src="' + url(f) + '">';
@@ -1214,10 +1220,10 @@ function showCombine() {
   var head, body;
 
   if (pre) {
-    head = ["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Tally", "Suggested", "Decision", "Comments"]).map(th).join("");
-    body = res.rows.map(function (r) {
+    head = ["Applicant", "Instrument/Studio", "Group"].concat(SOMIS_COLS(), res.reviewers, ["Tally", "Suggested", "Decision", "Comments"]).map(th).join("");
+    body = res.rows.filter(combShow).map(function (r) {
       var d = decisionOf(r.a);
-      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(instOf(r.a)) + "</td><td>" + esc(r.a.group) + "</td>" +
+      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(instOf(r.a)) + "</td><td>" + esc(r.a.group) + "</td>" + somisTds(r.a) +
         r.votes.map(function (v) { return '<td class="num"><span class="badge' + (v ? " v" + v : "") + '">' + (v || "–") + "</span></td>"; }).join("") +
         '<td class="num">' + (r.y + r.m + r.n ? r.y + "Y " + r.m + "M " + r.n + "N" : "") + "</td>" +
         '<td class="' + (r.suggested === "Discuss" ? "wide" : "") + '">' + esc(r.suggested) + "</td>" +
@@ -1225,10 +1231,10 @@ function showCombine() {
         "<td>" + r.comments.map(esc).join("<br>") + "</td></tr>";
     }).join("");
   } else {
-    head = ["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Average / " + RUBRIC_MAX, "Spread", "Studio score", "In studio?", "Decision", "Comments"]).map(th).join("");
-    body = res.rows.map(function (r) {
+    head = ["Applicant", "Instrument/Studio", "Group"].concat(SOMIS_COLS(), res.reviewers, ["Average / " + RUBRIC_MAX, "Spread", "Studio score", "In studio?", "Decision", "Comments"]).map(th).join("");
+    body = res.rows.filter(combShow).map(function (r) {
       var d = decisionOf(r.a);
-      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(instOf(r.a)) + "</td><td>" + esc(r.a.group) + "</td>" +
+      return "<tr><td>" + esc(r.a.name) + "</td><td>" + esc(instOf(r.a)) + "</td><td>" + esc(r.a.group) + "</td>" + somisTds(r.a) +
         r.totals.map(function (t) { return '<td class="num">' + (t == null ? "" : t) + "</td>"; }).join("") +
         '<td class="num"><strong>' + (r.avg == null ? "" : r.avg.toFixed(1)) + "</strong></td>" +
         '<td class="num' + (r.spread >= 10 ? " wide" : "") + '">' + (r.spread == null ? "" : r.spread) + "</td>" +
@@ -1249,12 +1255,15 @@ function showCombine() {
     '<button class="btn" id="expList">' + (pre ? "Export finalists (audition letters)" : "Export acceptance list") + "</button>" +
     (S.chair ? '<button class="btn" id="expDec">Export decisions</button>' : "") +
     (pre ? '<label class="quiet">Sort by <select id="preSort"><option value="name">Name</option><option value="votes"' + (preSort() === "votes" ? " selected" : "") + '>Most Yes votes</option></select></label>' : "") +
+    combFilterHtml(res.rows) +
     '<button class="btn" id="combAdd">Add score files…</button><input type="file" id="combFiles" accept=".csv" multiple hidden>' +
     '<button class="btn" id="combClose">Close</button></div>' +
-    '<table class="comb"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    '<table class="comb"><thead><tr>' + head + "</tr></thead><tbody>" + (body || '<tr><td colspan="20" class="none">No applicants match this filter.</td></tr>') + "</tbody></table>" +
+    (pre ? somisMissingHtml() : "");
   $("#overlay").hidden = false;
 
   $("#combClose").onclick = function () { $("#overlay").hidden = true; renderList(); if (S.current < 0 || ($("#filter").value !== "everyone" && roster().indexOf(S.applicants[S.current]) < 0)) setStage(S.stage); };
+  if ($("#combFilter")) $("#combFilter").onchange = function () { S.combFilter = this.value; showCombine(); };
   if ($("#preSort")) $("#preSort").onchange = function () { try { localStorage.setItem("cmreview2:preSort", this.value); } catch (e) { /* not saved */ } showCombine(); };
   $("#combAdd").onclick = function () { $("#combFiles").click(); };
   $("#combFiles").onchange = async function (e) {
@@ -1273,19 +1282,19 @@ function showCombine() {
   $("#expResults").onclick = function () {
     var out;
     if (pre) {
-      out = [["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Yes", "Maybe", "No", "Suggested", "Decision", "Flagged by", "Comments", "Folder"])];
+      out = [["Applicant", "Instrument/Studio", "Group"].concat(SOMIS_COLS(), res.reviewers, ["Yes", "Maybe", "No", "Suggested", "Decision", "Flagged by", "Comments", "Folder"])];
       res.rows.forEach(function (r) {
-        out.push([r.a.name, instOf(r.a), r.a.group].concat(r.votes.map(function (v) { return VOTES[v] || ""; }),
+        out.push([r.a.name, instOf(r.a), r.a.group].concat(somisCells(r.a), r.votes.map(function (v) { return VOTES[v] || ""; }),
           [r.y, r.m, r.n, r.suggested, decisionOf(r.a).pre || "", r.flagged.join("; "), r.comments.join(" | "), r.a.key]));
       });
       download("Prescreen results.csv", toCsv(out));
     } else {
-      out = [["Applicant", "Instrument/Studio", "Group"].concat(res.reviewers, ["Average", "Reviewers", "Spread"],
+      out = [["Applicant", "Instrument/Studio", "Group"].concat(SOMIS_COLS(), res.reviewers, ["Average", "Reviewers", "Spread"],
         RUBRIC.map(function (c) { return c.label + " (avg of " + c.max + ")"; }),
         ["Studio audition score", "Accepted to studio", "Final decision", "Comments", "Folder"])];
       res.rows.forEach(function (r) {
         var d = decisionOf(r.a);
-        out.push([r.a.name, instOf(r.a), r.a.group].concat(r.totals.map(function (t) { return t == null ? "" : t; }),
+        out.push([r.a.name, instOf(r.a), r.a.group].concat(somisCells(r.a), r.totals.map(function (t) { return t == null ? "" : t; }),
           [r.avg == null ? "" : r.avg.toFixed(2), r.n, r.spread == null ? "" : r.spread],
           r.crit.map(function (v) { return v == null ? "" : v.toFixed(2); }),
           [d.studio || "", d.studioOk || "", d.fin || "", r.comments.join(" | "), r.a.key]));
@@ -1312,6 +1321,181 @@ function setDecision(key, field, value) {
   d[field] = value; d.updated = new Date().toISOString();
 }
 
+// ---------------- SOMIS application details ----------------
+// Optional: a spreadsheet pulled from SOMIS (file name contains "SOMIS", .xlsx)
+// placed beside the applicant folders. Rows are matched to applicants by name.
+
+var SOMIS_RE = /somis.*\.xlsx$/i;
+function nameKey(t) { return String(t || "").normalize("NFKD").replace(/[^A-Za-z]/g, "").toLowerCase(); }
+function firstWord(t) { return String(t || "").trim().split(/\s+/)[0] || ""; }
+
+// Reads every sheet of an .xlsx as rows of text cells.
+async function readXlsx(file) {
+  var byPath = {};
+  (await readZip(file)).forEach(function (e) { byPath[e.path] = e; });
+  var xml = async function (p) { return byPath[p] ? new DOMParser().parseFromString(await (await byPath[p].get()).text(), "application/xml") : null; };
+  var textOf = function (node) { var t = "", ts = node.getElementsByTagName("t"); for (var i = 0; i < ts.length; i++) t += ts[i].textContent; return t; };
+  var strings = [], sd = await xml("xl/sharedStrings.xml");
+  if (sd) Array.prototype.forEach.call(sd.getElementsByTagName("si"), function (si) { strings.push(textOf(si)); });
+  var paths = Object.keys(byPath).filter(function (p) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(p); }).sort(collator.compare);
+  var sheets = [];
+  for (var i = 0; i < paths.length; i++) {
+    var doc = await xml(paths[i]), rows = [];
+    Array.prototype.forEach.call(doc.getElementsByTagName("row"), function (row) {
+      var r = [];
+      Array.prototype.forEach.call(row.getElementsByTagName("c"), function (c, k) {
+        var ref = /^[A-Z]+/.exec(c.getAttribute("r") || ""), col = k;
+        if (ref) { col = 0; for (var j = 0; j < ref[0].length; j++) col = col * 26 + ref[0].charCodeAt(j) - 64; col--; }
+        var t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0];
+        r[col] = t === "inlineStr" ? textOf(c) : !v ? "" : t === "s" ? (strings[+v.textContent] || "") : v.textContent;
+      });
+      rows.push(r);
+    });
+    sheets.push(rows);
+  }
+  return sheets;
+}
+
+async function loadSomis(rootFiles) {
+  S.somis = null; S.somisError = ""; S.combFilter = "";
+  var entry = rootFiles.filter(function (e) { return SOMIS_RE.test(e.name) && !/^~\$/.test(e.name); })[0];
+  if (!entry) return;
+  try {
+    var sheets = await readXlsx(await entry.get()), people = {}, order = [];
+    sheets.forEach(function (rows) {
+      var hi = -1;
+      for (var i = 0; i < Math.min(rows.length, 6); i++) if (rows[i].indexOf("Last Name") >= 0) { hi = i; break; }
+      if (hi < 0) return;
+      var head = rows[hi];
+      rows.slice(hi + 1).forEach(function (r) {
+        var o = {};
+        head.forEach(function (h, k) { var v = r[k] == null ? "" : String(r[k]).trim(); if (h && v) o[String(h).trim()] = v; });
+        if (!o["Last Name"]) return;
+        var id = o.NetID || nameKey(o["Last Name"] + " " + (o["First/Middle"] || ""));
+        if (!people[id]) { people[id] = {}; order.push(id); }
+        Object.keys(o).forEach(function (k) { people[id][k] = o[k]; });
+      });
+    });
+    if (!order.length) throw new Error("no applicant rows");
+    var index = {};
+    S.applicants.forEach(function (a) {
+      var p = (a.app && a.app.applicant) || {}, keys = [];
+      if (p.lastName && p.firstName) keys.push(nameKey(p.lastName) + "|" + nameKey(firstWord(p.firstName)));
+      var m = /^([^,]+),\s*(.+)$/.exec(a.key.split("/").pop());
+      if (m) keys.push(nameKey(m[1]) + "|" + nameKey(firstWord(m[2])));
+      keys.forEach(function (k) { index[k] = k in index && index[k] !== a ? null : a; }); // null: two applicants share the name
+    });
+    var matched = 0, missing = [];
+    order.forEach(function (id) {
+      var p = people[id], last = nameKey(p["Last Name"]);
+      var a = index[last + "|" + nameKey(firstWord(p["First/Middle"]))] || index[last + "|" + nameKey(firstWord(p["Preferred Name"]))];
+      if (a && !a.somis) {
+        a.somis = p; matched++;
+        a.docs.push({ path: (a.key === "." ? "" : a.key + "/") + "SOMIS application details", name: "SOMIS application details - " + a.name + ".html", somis: true,
+          get: function () { return Promise.resolve(new File([somisPage(a)], "SOMIS application details.html", { type: "text/html" })); } });
+      } else if (/^y/i.test(p["Submitted?"] || "")) missing.push(p);
+    });
+    S.somis = { file: entry.name, matched: matched, missing: missing };
+  } catch (err) { S.somis = null; S.somisError = entry.name; }
+}
+
+function somisEmph(p) { return (p.Emphasis || "").replace(/ Track/g, ""); }
+function somisStatus(p) { return p["BYU Student Status"] || p["Student Status"] || ""; }
+function somisRecs(p) { return +(p["# Recommendations"] || 0) || 0; }
+function somisLine(p) { // shown under the applicant's name; no grades or test scores here
+  var n = somisRecs(p), defer = p["Planned Deferral"] || "";
+  return [somisEmph(p), somisStatus(p) && "BYU status: " + somisStatus(p), defer && !/^no$/i.test(defer) && "Planned deferral: " + defer,
+    /^y/i.test(p["Scholarship?"] || "") && "Scholarship: Yes", n + " recommendation" + (n === 1 ? "" : "s")].filter(Boolean).join(" · ");
+}
+function somisAcademics(p) { // Results and decisions only
+  var out = [], g = parseFloat(p["BYU GPA"]), hrs = p["BYU Credit Hours"];
+  if (g > 0) out.push("BYU GPA " + p["BYU GPA"] + (hrs ? " (" + hrs + " cr)" : ""));
+  if (p["Prev Ed GPA"]) out.push((/^h/i.test(p["Prev Ed Type"] || "") ? "HS" : /^c/i.test(p["Prev Ed Type"] || "") ? "College" : "Previous") + " GPA " + p["Prev Ed GPA"]);
+  if (p["ACT/SAT Score"]) out.push((p["Test Type"] || "ACT/SAT") + " " + p["ACT/SAT Score"]);
+  return out.join(" · ");
+}
+function SOMIS_COLS() { return S.somis ? ["Emphasis", "Recs", "Academics"] : []; }
+function somisCells(a) { var p = a.somis; return !S.somis ? [] : p ? [somisEmph(p), somisRecs(p), somisAcademics(p)] : ["", "", ""]; }
+function somisTds(a) {
+  var c = somisCells(a);
+  return c.length ? "<td>" + esc(c[0]) + '</td><td class="num">' + esc(a.somis ? c[1] : "") + "</td><td>" + esc(c[2]) + "</td>" : "";
+}
+
+function combShow(r) {
+  var f = S.combFilter;
+  if (!f) return true;
+  return f.charAt(0) === "e" ? !!r.a.somis && somisEmph(r.a.somis) === f.slice(2) : instOf(r.a) === f.slice(2);
+}
+function combFilterHtml(rows) {
+  var em = {}, st = {};
+  rows.forEach(function (r) { if (r.a.somis && somisEmph(r.a.somis)) em[somisEmph(r.a.somis)] = 1; if (instOf(r.a)) st[instOf(r.a)] = 1; });
+  var opt = function (kind) { return function (v) { var val = kind + ":" + v; return '<option value="' + esc(val) + '"' + (S.combFilter === val ? " selected" : "") + ">" + esc(v) + "</option>"; }; };
+  var e = Object.keys(em).sort(collator.compare), t = Object.keys(st).sort(collator.compare);
+  if (e.length + t.length < 2) return "";
+  return '<label class="quiet">Show <select id="combFilter"><option value="">Everyone</option>' +
+    (e.length ? '<optgroup label="Emphasis">' + e.map(opt("e")).join("") + "</optgroup>" : "") +
+    (t.length ? '<optgroup label="Instrument/Studio">' + t.map(opt("s")).join("") + "</optgroup>" : "") + "</select></label>";
+}
+function somisMissingHtml() {
+  if (!S.somis || !S.somis.missing.length) return "";
+  return '<p class="quiet" id="somisMissing"><strong>Submitted in SOMIS but no portfolio folder here (' + S.somis.missing.length + "):</strong> " +
+    S.somis.missing.map(function (p) {
+      return esc((p["Preferred Name"] || (firstWord(p["First/Middle"]) + " " + p["Last Name"])) + " (" + [p.Studio, somisEmph(p)].filter(Boolean).join(", ") + ")");
+    }).join("; ") + ".</p>";
+}
+
+function somisTidy(t) { // SOMIS wraps entries like [School]([Piano],[2014]-[2022])
+  return String(t || "").replace(/\],\[/g, ", ").replace(/[\[\]]/g, "").replace(/(\S)\(/g, "$1 (").replace(/\n{3,}/g, "\n\n").trim();
+}
+function somisSplit(t) { // "1. …\n2. …" into one piece per recommender
+  var out = [], n = 1, cur = null;
+  String(t || "").split("\n").forEach(function (line) {
+    if (line.indexOf(n + ". ") === 0) { cur = [line.slice((n + ". ").length)]; out.push(cur); n++; }
+    else if (cur) cur.push(line);
+  });
+  return out.map(function (x) { return x.join("\n").trim(); });
+}
+function somisHtml(p) {
+  var row = function (k, v) { return v ? "<tr><th>" + esc(k) + "</th><td>" + esc(v) + "</td></tr>" : ""; };
+  var prev = [p["Prev Ed School"], p["Prev Ed Type"] && p["Prev Ed Type"].replace(/^Highschool$/i, "High school"),
+    p["Prev Ed Graduation"] && "graduation " + p["Prev Ed Graduation"]].filter(Boolean).join(", ");
+  var html = "<table>" + row("Emphasis", p.Emphasis) + row("Studio", p.Studio) + row("BYU student status", somisStatus(p)) +
+    row("Planned deferral", p["Planned Deferral"]) + row("Scholarship", p["Scholarship?"]) + row("Previous school", prev) +
+    row("Recommendations", String(somisRecs(p))) + "</table>";
+  [["Training", "Training"], ["Experience", "Experience"], ["Awards", "Awards"], ["Other", "Other"]].forEach(function (s) {
+    var t = somisTidy(p[s[0]]);
+    if (t) html += "<h4>" + s[1] + "</h4><pre>" + esc(t) + "</pre>";
+  });
+  var titles = somisSplit(p["Recommender Details"]).map(function (d) { var m = /\(([^)]*)\)\s*$/.exec(d.split("\n")[0]); return m ? m[1] : ""; });
+  var rates = somisSplit(p["Recommendation Ratings"]).map(function (t) {
+    var cut = t.indexOf(": "), o = { name: cut < 0 ? t : t.slice(0, cut), vals: {}, order: [] };
+    (cut < 0 ? "" : t.slice(cut + 2)).split(/;\s*/).forEach(function (pair) {
+      var c = pair.lastIndexOf(": "); if (c < 0) return;
+      var k = pair.slice(0, c).trim(); o.vals[k] = pair.slice(c + 2).trim(); o.order.push(k);
+    });
+    return o;
+  });
+  if (rates.length) {
+    var crit = [];
+    rates.forEach(function (r) { r.order.forEach(function (k) { if (crit.indexOf(k) < 0) crit.push(k); }); });
+    html += "<h4>Recommendations</h4><table><tr><th></th>" + rates.map(function (r, k) {
+      return "<th>" + esc(r.name) + (titles[k] ? "<br><small>" + esc(titles[k]) + "</small>" : "") + "</th>"; }).join("") + "</tr>" +
+      crit.map(function (c) { return "<tr><th>" + esc(c) + "</th>" + rates.map(function (r) { return "<td>" + esc(r.vals[c] || "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
+  }
+  somisSplit(p["Recommendation Comments"]).forEach(function (c) {
+    var nl = c.indexOf("\n"), who = nl < 0 ? c : c.slice(0, nl), text = nl < 0 ? "" : c.slice(nl + 1).trim();
+    if (text) html += "<h5>" + esc(who) + "</h5><pre>" + esc(text) + "</pre>";
+  });
+  if (/^https:\/\/somis\.byu\.edu\//.test(p["SOMIS Profile"] || "")) html += '<p><a href="' + esc(p["SOMIS Profile"]) + '" target="_blank" rel="noopener">Open the SOMIS profile</a> (BYU sign-in needed)</p>';
+  return html;
+}
+function somisPage(a) { // the same view as a file, for Download
+  return '<!doctype html><meta charset="utf-8"><title>' + esc(a.name) + " – SOMIS application details</title>" +
+    "<style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;margin:8px 0}" +
+    "th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;font:inherit;margin:0 0 6px}</style>" +
+    "<h1>" + esc(a.name) + "</h1>" + somisHtml(a.somis);
+}
+
 // ---------------- Start ----------------
 
 async function begin(entries, rootName, dirHandle) {
@@ -1322,6 +1506,7 @@ async function begin(entries, rootName, dirHandle) {
   var built = await buildApplicants(entries);
   if (!built.list.length) throw new Error("No applicant folders were found in “" + rootName + "”. Choose the folder that contains one folder per applicant.");
   S.applicants = built.list; S.rootFiles = built.rootFiles;
+  await loadSomis(built.rootFiles);
   await loadReviews();
   $("#start").hidden = true; $("#app").hidden = false;
   $("#who").textContent = S.reviewer + " · " + rootName +
@@ -1329,6 +1514,8 @@ async function begin(entries, rootName, dirHandle) {
     (S.zipErrors.length ? " · could not open: " + S.zipErrors.join(", ") : "");
   $("#copyBtn").hidden = !canPick;
   $("#who").textContent += S.chair ? " · chair" : "";
+  if (S.somis) $("#who").textContent += " · SOMIS details for " + S.somis.matched + " of " + S.applicants.length;
+  else if (S.somisError) $("#who").textContent += " · could not read " + S.somisError;
   setSaveState(S.dir ? "Scores save to the folder automatically." : "Scores save in this browser. Export when you finish.");
   S.current = -1; S.wrote = {};
   var st = "prescreen";
