@@ -90,6 +90,22 @@ main { overflow-y: auto; min-height: 0; padding: 18px 26px 40px; }
 .head .nav { margin-left: auto; display: flex; gap: 8px; }
 .cols { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 20px; margin-top: 16px; }
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .layout { grid-template-columns: 220px 1fr; } }
+@media (max-width: 640px) { /* phones: applicant list on top, the applicant below */
+  .layout { display: flex; flex-direction: column; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); flex: none; }
+  #list { max-height: 30vh; flex: none; }
+  main { flex: 1; padding: 14px 14px 40px; }
+  .head h2 { font-size: 22px; }
+  .top { padding: 6px 10px; gap: 6px; } .top .who { flex-basis: 100%; order: 9; }
+}
+@media (hover: none) and (pointer: coarse) { .keysbar { display: none; } } /* no keyboard on touch screens */
+#boxPanel { margin-top: 14px; border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; }
+#boxPanel p { margin: 0 0 8px; }
+#boxFolders { list-style: none; margin: 0 0 10px; padding: 0; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 3px; }
+#boxFolders button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-bottom: 1px solid #e4e7eb; background: #fff; cursor: pointer; }
+#boxFolders button:hover { background: var(--tint); }
+#boxCrumbs button { border: 0; background: none; color: var(--royal); cursor: pointer; padding: 0; text-decoration: underline; }
+#boxLinkRow { display: flex; gap: 8px; } #boxLinkRow input { flex: 1; min-width: 0; }
 h3 { color: var(--navy); font-size: 15px; text-transform: uppercase; letter-spacing: .6px; margin: 0 0 8px; }
 .clip { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: pointer; margin-bottom: 6px; }
 .clip:hover { background: var(--tint); }
@@ -168,12 +184,29 @@ table.comb td.num { text-align: center; font-variant-numeric: tabular-nums; }
     <input type="file" id="pickFallback" webkitdirectory multiple hidden>
     <button class="btn" id="pickZip">Or choose .zip files</button>
     <input type="file" id="pickZipInput" accept=".zip" multiple hidden>
+    <button class="btn" id="boxConnect">Connect to Box</button>
   </p>
+  <div id="boxPanel" hidden>
+    <p id="boxWho"></p>
+    <p id="boxReady" hidden>
+      <button class="btn primary" id="boxOpen">Open the Box folder</button>
+      <button class="btn" id="boxOut">Sign out of Box</button>
+    </p>
+    <div id="boxChoose" hidden>
+      <p><strong>Choose the Box folder that holds the submissions.</strong> Open it in the list, then press “Use this folder”.</p>
+      <p class="quiet" id="boxCrumbs"></p>
+      <ul id="boxFolders"></ul>
+      <p><button class="btn primary" id="boxUse" disabled>Use this folder</button> <button class="btn" id="boxOut2">Sign out of Box</button></p>
+      <label for="boxLink" style="margin-top:12px">Or paste the folder’s Box link</label>
+      <div id="boxLinkRow"><input id="boxLink" type="text" placeholder="https://byu.app.box.com/folder/…"><button class="btn" id="boxLinkGo">Use link</button></div>
+    </div>
+  </div>
   <p class="errmsg" id="startErr"></p>
 
   <div class="note">
     <p><strong>Choose the folder that holds the submissions.</strong> It can contain one folder per applicant, the applicants' .zip files, or both; .zip files are opened for you.</p>
-    <p><strong>From Box:</strong> if you use Box Drive, choose the submissions folder under Box in Finder. Otherwise open the folder on box.com, click Download, and choose the downloaded .zip here.</p>
+    <p><strong>Connect to Box</strong> works on any device, including an iPad or iPhone, with nothing installed. You sign in with your own Box account; recordings and documents then come straight from Box to this page, and your scores are saved into the same Box folder.</p>
+    <p><strong>From Box on a computer:</strong> if you use Box Drive, choose the submissions folder under Box in Finder. Otherwise open the folder on box.com, click Download, and choose the downloaded .zip here.</p>
     <p><strong>Nothing is uploaded or copied.</strong> Choosing the folder only gives this page permission to read the files where they already are. Each recording or document is opened from your computer when you play or view it, and nothing is sent over the internet. Your browser may word its prompt as “upload” or “view files”; that is the browser's standard wording for this permission.</p>
     <p id="saveNote"></p>
   </div>
@@ -257,7 +290,7 @@ var S = {
   stage: "prescreen", chair: false, heard: {}, decisions: {}, wrote: {},
   others: { prescreen: {}, finals: {} }, extra: { prescreen: {}, finals: {} },
   applicants: [], reviews: { prescreen: {}, finals: {} }, current: -1, clip: -1, blind: false, url: null, saveTimer: null,
-  zipCount: 0, zipErrors: [], all: [], somis: null, combFilter: ""
+  zipCount: 0, zipErrors: [], all: [], somis: null, combFilter: "", box: false
 };
 
 // ---------------- CSV ----------------
@@ -611,13 +644,14 @@ function persist() {
   try {
     localStorage.setItem(storeKey(), JSON.stringify({ prescreen: S.reviews.prescreen, finals: S.reviews.finals, heard: S.heard, decisions: S.decisions }));
   } catch (e) { /* storage unavailable */ }
-  if (!S.dir) { setSaveState("Saved in this browser. Export when you finish."); return; }
+  if (!S.dir && !S.box) { setSaveState("Saved in this browser. Export when you finish."); return; }
   setSaveState("Saving…");
   clearTimeout(S.saveTimer);
   S.saveTimer = setTimeout(writeToFolder, 700);
 }
 
 async function writeFile(name, text) {
+  if (S.box) return boxSave(name, text);
   var h = await S.dir.getFileHandle(name, { create: true });
   var w = await h.createWritable();
   await w.write(text); await w.close();
@@ -629,8 +663,9 @@ async function writeToFolder() {
       if (rows.length > 1 || S.wrote[st]) { await writeFile(scoresFileName(st, S.reviewer), toCsv(rows)); S.wrote[st] = true; }
     }
     if (S.chair) { var d = decisionRows(); if (d.length > 1 || S.wrote.decisions) { await writeFile("Decisions.csv", toCsv(d)); S.wrote.decisions = true; } }
-    setSaveState("Saved to the folder.");
+    setSaveState(S.box ? "Saved to Box." : "Saved to the folder.");
   } catch (e) {
+    if (S.box) { setSaveState("Could not save to Box just now. Saved in this browser; it will try again at your next change."); return; }
     S.dir = null;
     setSaveState("Could not write to the folder. Saved in this browser; export when you finish.");
   }
@@ -861,16 +896,19 @@ async function playClip(k, autoplay) {
   $("#cantPlay").innerHTML = "";
   renderClipInfo(a, m);
   S.wantPlay = !!autoplay;
-  var file;
-  try { file = m.converted || await m.get(); } catch (e) { cantPlay(m); return; }
+  var file, stream = "";
+  try {
+    if (m.boxId && !m.converted && !m.local) stream = await boxUrl(m.boxId); // play from Box without downloading first
+    else file = m.converted || m.local || await m.get();
+  } catch (e) { cantPlay(m); return; }
   if (token !== S.current + ":" + S.clip) return; // moved on while loading
   if (S.url) URL.revokeObjectURL(S.url);
-  S.url = URL.createObjectURL(file);
+  S.url = stream ? null : URL.createObjectURL(file);
   player.classList.toggle("audio", !!m.converted || !VIDEO.test(m.name));
   if (m.converted) {
     $("#cantPlay").innerHTML = '<p class="quiet">Converted for playback' + (VIDEO.test(m.name) ? " (sound only; the picture is not shown)" : "") + ".</p>";
   }
-  player.src = S.url;
+  player.src = stream || S.url;
   if (autoplay) player.play().catch(function () { /* browser blocked autoplay; press Space */ });
 }
 
@@ -954,10 +992,17 @@ async function playbackFailed(a, k) {
   var m = a.media[k];
   if (!m || m.converted || m.convertFailed) { if (m) cantPlay(m); return; }
   var token = S.current + ":" + k;
+  if (m.boxId && !m.local) { // streaming from Box did not work: download the file and try again
+    $("#cantPlay").innerHTML = '<p class="quiet">Downloading this recording from Box…</p>';
+    try { m.local = await m.get(); } catch (e) { m.convertFailed = true; }
+    if (token !== S.current + ":" + S.clip) return;
+    if (m.local) playClip(k, S.wantPlay); else cantPlay(m);
+    return;
+  }
   $("#cantPlay").innerHTML = '<p class="quiet">Converting this file so it can play…</p>';
   var blob = null;
   try {
-    var buf = await (await m.get()).arrayBuffer();
+    var buf = await (m.local || await m.get()).arrayBuffer();
     blob = aiffToWav(buf) || await decodeToWav(buf);
   } catch (e) { blob = null; }
   if (!blob) m.convertFailed = true; else m.converted = blob;
@@ -1496,10 +1541,179 @@ function somisPage(a) { // the same view as a file, for Download
     "<h1>" + esc(a.name) + "</h1>" + somisHtml(a.somis);
 }
 
+// ---------------- Connect to Box ----------------
+// The reviewer signs in to Box through a small service, which hands this page
+// a short-lived pass for the one folder they chose. Everything else happens
+// directly between this page and Box.
+
+var BOX_SERVICE = "https://cm-upload.byucommercialmusic.workers.dev";
+var BOX_API = "https://api.box.com/2.0", BOX_UP = "https://upload.box.com/api/2.0";
+var BOX = { sid: "", token: "", exp: 0, folderId: "", folderName: "", name: "", ids: {}, here: [], busy: 0, wait: [] };
+try { BOX.sid = localStorage.getItem("cmreview:boxsid") || ""; } catch (e) { /* ignore */ }
+
+async function boxAsk(folderId) { // a fresh pass from the service
+  var body = { sid: BOX.sid };
+  if (folderId) body.folderId = folderId;
+  var res;
+  try { res = await fetch(BOX_SERVICE + "/review/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error("The Box sign-in service could not be reached. Check your connection and try again."); }
+  var data = await res.json().catch(function () { return {}; });
+  if (res.status === 401) { boxForget(); throw new Error("Your Box sign-in has ended. Press Connect to Box to sign in again."); }
+  if (!res.ok) throw new Error(data.error || "Box is not available just now.");
+  BOX.token = data.token || ""; BOX.exp = Date.now() + ((data.expiresIn || 3000) - 120) * 1000;
+  BOX.name = data.name || ""; BOX.folderId = data.folderId || ""; BOX.folderName = data.folderName || "";
+  return data;
+}
+function boxForget() { BOX.sid = ""; BOX.token = ""; BOX.folderId = ""; try { localStorage.removeItem("cmreview:boxsid"); } catch (e) { /* ignore */ } }
+async function boxFetch(url, init, again) {
+  if (!BOX.token || Date.now() > BOX.exp) await boxAsk();
+  init = init || {};
+  var headers = Object.assign({}, init.headers || {}, { Authorization: "Bearer " + BOX.token });
+  var res = await fetch(url, Object.assign({}, init, { headers: headers }));
+  if (res.status === 401 && !again) { BOX.token = ""; return boxFetch(url, init, true); }
+  if (res.status === 429 && !again) { await new Promise(function (ok) { setTimeout(ok, 2000); }); return boxFetch(url, init, true); }
+  return res;
+}
+function boxLimit(fn) { // at most six requests to Box at a time
+  return new Promise(function (ok, fail) {
+    var run = function () {
+      BOX.busy++;
+      fn().then(ok, fail).then(function () { BOX.busy--; var next = BOX.wait.shift(); if (next) next(); });
+    };
+    if (BOX.busy < 6) run(); else BOX.wait.push(run);
+  });
+}
+async function boxList(folderId) {
+  var out = [], offset = 0;
+  for (;;) {
+    var res = await boxFetch(BOX_API + "/folders/" + folderId + "/items?fields=name,size&limit=1000&offset=" + offset);
+    if (!res.ok) throw new Error("Box could not list a folder (" + res.status + ").");
+    var page = await res.json();
+    out = out.concat(page.entries || []);
+    offset += (page.entries || []).length;
+    if (!(page.entries || []).length || offset >= (page.total_count || 0)) return out;
+  }
+}
+async function boxUrl(id) { // a short-lived address the player can stream from
+  try {
+    var res = await boxFetch(BOX_API + "/files/" + id + "?fields=download_url");
+    if (res.ok) { var u = (await res.json()).download_url; if (u) return u; }
+  } catch (e) { /* fall through */ }
+  if (!BOX.token || Date.now() > BOX.exp) await boxAsk();
+  return BOX_API + "/files/" + id + "/content?access_token=" + encodeURIComponent(BOX.token);
+}
+async function boxDownload(id, name) {
+  var res = null;
+  try { res = await boxFetch(BOX_API + "/files/" + id + "/content"); } catch (e) { res = null; }
+  if (!res || !res.ok) { try { res = await fetch(await boxUrl(id)); } catch (e2) { res = null; } }
+  if (!res || !res.ok) throw new Error("Box could not send “" + name + "”.");
+  return new File([await res.blob()], name, { type: mimeOf(name) });
+}
+async function boxWalk(folderId, prefix, out, depth) {
+  var items = await boxLimit(function () { return boxList(folderId); }), subs = [];
+  BOX.seen = (BOX.seen || 0) + 1;
+  setStartStatus("Reading the Box folder… " + BOX.seen + " folder" + (BOX.seen === 1 ? "" : "s"));
+  items.forEach(function (it) {
+    if (it.type === "folder") {
+      if (it.name[0] === "." || (depth === 0 && SKIP_DIRS[it.name.toLowerCase()]) || depth >= 6) return;
+      subs.push(boxWalk(it.id, prefix + it.name + "/", out, depth + 1));
+    } else if (it.type === "file" && !IGNORE.test(it.name)) {
+      if (depth === 0) BOX.ids[it.name] = it.id;
+      var e = { path: prefix + it.name, name: it.name, size: it.size || 0, boxId: it.id, kept: null };
+      e.get = function () { // small files are kept once read; recordings are not
+        if (e.kept) return e.kept;
+        var got = boxLimit(function () { return boxDownload(e.boxId, e.name); });
+        if (e.size < 3000000) { e.kept = got; got.catch(function () { e.kept = null; }); }
+        return got;
+      };
+      out.push(e);
+    }
+  });
+  await Promise.all(subs);
+}
+async function boxSave(name, text) {
+  var id = BOX.ids[name];
+  var send = function (url, attrs) {
+    var fd = new FormData();
+    fd.append("attributes", JSON.stringify(attrs));
+    fd.append("file", new Blob([text], { type: "text/csv" }), name);
+    return boxFetch(url, { method: "POST", body: fd });
+  };
+  var res = id ? await send(BOX_UP + "/files/" + id + "/content", { name: name })
+               : await send(BOX_UP + "/files/content", { name: name, parent: { id: BOX.folderId } });
+  if (!id && res.status === 409) { // someone made the file since the folder was read
+    var info = await res.json().catch(function () { return {}; });
+    var c = info.context_info && info.context_info.conflicts;
+    id = c && (c.id || (c[0] && c[0].id));
+    if (id) { BOX.ids[name] = id; res = await send(BOX_UP + "/files/" + id + "/content", { name: name }); }
+  }
+  if (!res.ok) throw new Error("Box did not save " + name);
+  if (!id) { var made = await res.json().catch(function () { return {}; }); if (made.entries && made.entries[0]) BOX.ids[name] = made.entries[0].id; }
+}
+
+async function boxStart() { // open the chosen Box folder in the reviewer
+  if (!needName()) return;
+  $("#startErr").textContent = "Reading the Box folder…";
+  try {
+    var entries = []; BOX.ids = {}; BOX.seen = 0;
+    await boxWalk(BOX.folderId, "", entries, 0);
+    setStartStatus("Reading the applications…");
+    await Promise.all(entries.filter(function (e) { return /^application\.json$/i.test(e.name); }).map(function (e) { return e.get().catch(function () {}); }));
+    await begin(entries, BOX.folderName || "Box folder", null, true);
+  } catch (e) { $("#startErr").textContent = e.message || "Could not read that Box folder."; boxPaint(); }
+}
+
+// --- the Box part of the start screen ---
+function boxPaint() {
+  var on = !!BOX.sid;
+  $("#boxConnect").hidden = on; $("#boxPanel").hidden = !on;
+  if (!on) return;
+  $("#boxWho").textContent = "Connected to Box" + (BOX.name ? " as " + BOX.name : "") + "." + (BOX.folderId ? " Folder: “" + BOX.folderName + "”." : "");
+  $("#boxReady").hidden = !BOX.folderId; $("#boxChoose").hidden = !!BOX.folderId;
+  if (BOX.folderId) $("#boxOpen").textContent = "Open “" + BOX.folderName + "”";
+}
+async function boxBrowse(id, name) { // list the folders inside one Box folder
+  var at = BOX.here.map(function (h) { return h.id; }).indexOf(id);
+  BOX.here = at >= 0 ? BOX.here.slice(0, at + 1) : BOX.here.concat([{ id: id, name: name }]);
+  $("#boxCrumbs").innerHTML = BOX.here.map(function (h, k) {
+    return k === BOX.here.length - 1 ? esc(h.name) : '<button data-id="' + esc(h.id) + '">' + esc(h.name) + "</button>";
+  }).join(" › ");
+  $("#boxUse").disabled = id === "0";
+  $("#boxFolders").innerHTML = '<li class="none" style="padding:8px 10px">Loading…</li>';
+  try {
+    if (!BOX.token) throw new Error("no list");
+    var folders = (await boxList(id)).filter(function (it) { return it.type === "folder"; })
+      .sort(function (x, y) { return collator.compare(x.name, y.name); });
+    if (BOX.here[BOX.here.length - 1].id !== id) return;
+    $("#boxFolders").innerHTML = folders.map(function (f) {
+      return '<li><button data-id="' + esc(f.id) + '" data-name="' + esc(f.name) + '">' + esc(f.name) + "</button></li>";
+    }).join("") || '<li class="none" style="padding:8px 10px">No folders inside this one.</li>';
+  } catch (e) {
+    $("#boxFolders").innerHTML = '<li class="none" style="padding:8px 10px">The folder list is not available. Paste the folder’s Box link below instead.</li>';
+  }
+}
+async function boxChoose(folderId) {
+  $("#startErr").textContent = "";
+  try { await boxAsk(folderId); } catch (e) { $("#startErr").textContent = e.message; }
+  boxPaint();
+}
+async function boxInit() {
+  var m = /[#&]boxsid=([0-9a-f]{64})/.exec(location.hash), err = /[#&]boxerror=([^&]*)/.exec(location.hash);
+  if (m || err) history.replaceState(null, "", location.pathname + location.search);
+  if (m) { BOX.sid = m[1]; try { localStorage.setItem("cmreview:boxsid", BOX.sid); } catch (e) { /* ignore */ } }
+  if (err) $("#startErr").textContent = "Box sign-in did not finish: " + decodeURIComponent(err[1]);
+  boxPaint();
+  if (!BOX.sid) return;
+  $("#boxWho").textContent = "Checking your Box sign-in…"; $("#boxReady").hidden = true; $("#boxChoose").hidden = true;
+  try { await boxAsk(); } catch (e) { $("#startErr").textContent = e.message; boxPaint(); return; }
+  boxPaint();
+  if (!BOX.folderId) { BOX.here = []; boxBrowse("0", "All Files"); }
+}
+
 // ---------------- Start ----------------
 
-async function begin(entries, rootName, dirHandle) {
-  S.rootName = rootName; S.dir = dirHandle || null;
+async function begin(entries, rootName, dirHandle, fromBox) {
+  S.rootName = rootName; S.dir = dirHandle || null; S.box = !!fromBox;
   S.zipCount = 0; S.zipErrors = [];
   entries = stripWrapper(await expandZips(entries, 0));
   S.all = entries;
@@ -1512,11 +1726,11 @@ async function begin(entries, rootName, dirHandle) {
   $("#who").textContent = S.reviewer + " · " + rootName +
     (S.zipCount ? " · " + S.zipCount + " .zip file" + (S.zipCount === 1 ? "" : "s") + " opened" : "") +
     (S.zipErrors.length ? " · could not open: " + S.zipErrors.join(", ") : "");
-  $("#copyBtn").hidden = !canPick;
+  $("#copyBtn").hidden = !canPick || S.box;
   $("#who").textContent += S.chair ? " · chair" : "";
   if (S.somis) $("#who").textContent += " · SOMIS details for " + S.somis.matched + " of " + S.applicants.length;
   else if (S.somisError) $("#who").textContent += " · could not read " + S.somisError;
-  setSaveState(S.dir ? "Scores save to the folder automatically." : "Scores save in this browser. Export when you finish.");
+  setSaveState(S.box ? "Scores save to Box automatically." : S.dir ? "Scores save to the folder automatically." : "Scores save in this browser. Export when you finish.");
   S.current = -1; S.wrote = {};
   var st = "prescreen";
   try { st = localStorage.getItem("cmreview:stage") === "finals" ? "finals" : "prescreen"; } catch (e) { /* ignore */ }
@@ -1612,6 +1826,26 @@ $("#pick").addEventListener("click", async function () {
     await begin(entries, dir.name, dir);
   } catch (e) { $("#startErr").textContent = e.message || "Could not read that folder."; }
 });
+$("#boxConnect").addEventListener("click", function () {
+  if (!needName()) return;
+  location.href = BOX_SERVICE + "/review/connect?return=" + encodeURIComponent(location.origin + location.pathname);
+});
+$("#boxOpen").addEventListener("click", boxStart);
+[$("#boxOut"), $("#boxOut2")].forEach(function (b) {
+  b.addEventListener("click", async function () {
+    var sid = BOX.sid; boxForget(); boxPaint(); $("#startErr").textContent = "";
+    try { await fetch(BOX_SERVICE + "/review/disconnect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: sid }) }); } catch (e) { /* signed out here either way */ }
+  });
+});
+$("#boxFolders").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) boxBrowse(b.getAttribute("data-id"), b.getAttribute("data-name")); });
+$("#boxCrumbs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) boxBrowse(b.getAttribute("data-id"), ""); });
+$("#boxUse").addEventListener("click", function () { var h = BOX.here[BOX.here.length - 1]; if (h && h.id !== "0") boxChoose(h.id); });
+$("#boxLinkGo").addEventListener("click", function () {
+  var m = /(?:folder\/|^)(\d{3,})/.exec($("#boxLink").value.trim());
+  if (!m) { $("#startErr").textContent = "That does not look like a Box folder link. Open the folder on box.com and copy the address; it ends in /folder/ and a number."; return; }
+  boxChoose(m[1]);
+});
+boxInit();
 $("#pickZip").addEventListener("click", function () { if (needName()) $("#pickZipInput").click(); });
 $("#pickZipInput").addEventListener("change", async function (e) {
   var fs = Array.prototype.slice.call(e.target.files);
