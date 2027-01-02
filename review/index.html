@@ -125,6 +125,10 @@ table.info th { width: 150px; font-weight: 600; color: var(--muted); }
 .docs { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 6px; }
 .doc { border: 1px solid var(--line); background: #fff; border-radius: 3px; padding: 4px 10px; cursor: pointer; font-size: 13.5px; }
 .doc:hover { background: var(--tint); }
+.prenotes { margin: 0 0 10px; padding: 8px 12px; background: #fff; border: 1px solid #d5d9de; border-radius: 3px; font-size: 14px; }
+.prenotes h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.prenotes ul { margin: 0; padding: 0; list-style: none; }
+.prenotes li { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .scorebox { margin-top: 20px; border-top: 4px solid var(--navy); background: var(--wash); padding: 14px 16px 16px; border-radius: 0 0 4px 4px; }
 .scores { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .sc { width: 48px; height: 44px; border: 2px solid var(--royal); background: #fff; color: var(--royal); border-radius: 4px; font-size: 19px; font-weight: 700; cursor: pointer; }
@@ -819,9 +823,13 @@ function gather(stage) { // every reviewer's entries for a stage, including this
   return { sets: sets, reviewers: reviewers };
 }
 
-function preSummary(a) {
+function preNotesHtml(a) { // each reviewer's prescreen vote and comment, shown on the finals score sheet
   var g = gather("prescreen");
-  return g.reviewers.map(function (w) { var r = g.sets[w][a.key]; return r && r.vote ? w + ": " + VOTES[r.vote] : ""; }).filter(Boolean).join(" · ");
+  var rows = g.reviewers.map(function (w) {
+    var r = g.sets[w][a.key]; if (!r || !(r.vote || r.comment)) return "";
+    return "<li><strong>" + esc(w) + (r.vote ? ": " + esc(VOTES[r.vote]) : "") + "</strong>" + (r.comment ? " <span>" + esc(r.comment) + "</span>" : "") + "</li>";
+  }).filter(Boolean);
+  return rows.length ? '<div class="prenotes"><h4>From the prescreen</h4><ul>' + rows.join("") + "</ul></div>" : "";
 }
 
 function scoreBoxHtml(a) {
@@ -832,10 +840,10 @@ function scoreBoxHtml(a) {
       '<textarea id="comment" rows="3" placeholder="Comments" aria-label="Comments"></textarea>' +
       "</div>";
   }
-  var d = decisionOf(a), votes = S.blind ? "" : preSummary(a);
+  var d = decisionOf(a), votes = S.blind ? "" : preNotesHtml(a);
   var studio = [d.studio ? "Studio audition score: " + d.studio : "", d.studioOk ? "Accepted to studio: " + d.studioOk : ""].filter(Boolean).join(" · ");
   return '<div class="scorebox"><h3>Portfolio score sheet</h3>' +
-    (votes ? '<p class="quiet">Prescreen votes: ' + esc(votes) + "</p>" : "") +
+    votes +
     (studio ? '<p class="quiet">' + esc(studio) + "</p>" : "") +
     (!advanced(a) ? '<p class="errmsg">This applicant has not been advanced to the finals.</p>' : "") +
     '<table class="rub">' + RUBRIC.map(function (c) {
