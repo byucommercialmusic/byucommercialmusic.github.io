@@ -829,7 +829,7 @@ function preNotesHtml(a) { // each reviewer's prescreen vote and comment, shown 
     var r = g.sets[w][a.key]; if (!r || !(r.vote || r.comment)) return "";
     return "<li><strong>" + esc(w) + (r.vote ? ": " + esc(VOTES[r.vote]) : "") + "</strong>" + (r.comment ? " <span>" + esc(r.comment) + "</span>" : "") + "</li>";
   }).filter(Boolean);
-  return rows.length ? '<div class="prenotes"><h4>From the prescreen</h4><ul>' + rows.join("") + "</ul></div>" : "";
+  return '<div class="prenotes"><h4>From the prescreen</h4>' + (rows.length ? "<ul>" + rows.join("") + "</ul>" : '<p class="quiet" style="margin:0">No prescreen votes or comments were found for this applicant.</p>') + "</div>";
 }
 
 function scoreBoxHtml(a) {
@@ -840,7 +840,7 @@ function scoreBoxHtml(a) {
       '<textarea id="comment" rows="3" placeholder="Comments" aria-label="Comments"></textarea>' +
       "</div>";
   }
-  var d = decisionOf(a), votes = S.blind ? "" : preNotesHtml(a);
+  var d = decisionOf(a), votes = preNotesHtml(a);
   var studio = [d.studio ? "Studio audition score: " + d.studio : "", d.studioOk ? "Accepted to studio: " + d.studioOk : ""].filter(Boolean).join(" · ");
   return '<div class="scorebox"><h3>Portfolio score sheet</h3>' +
     votes +
